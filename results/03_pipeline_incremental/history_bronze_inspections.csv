@@ -1,0 +1,6 @@
+version,timestamp,operation,params,metrics
+0,2026-12-17 12:59:27.667,WRITE,"{""mode"":""Overwrite"",""partitionBy"":""[\""inspection_year\""]""}","{""numFiles"":""6"",""numOutputRows"":""119079"",""numOutputBytes"":""37148560""}"
+1,2026-12-17 13:01:25.288,WRITE,"{""mode"":""Append"",""partitionBy"":""[]""}","{""numFiles"":""4"",""numOutputRows"":""80648"",""numOutputBytes"":""31092047""}"
+2,2026-12-17 13:02:56.096,WRITE,"{""mode"":""Append"",""partitionBy"":""[]""}","{""numFiles"":""3"",""numOutputRows"":""47927"",""numOutputBytes"":""17028957""}"
+3,2026-12-17 13:04:20.284,WRITE,"{""mode"":""Append"",""partitionBy"":""[]""}","{""numFiles"":""4"",""numOutputRows"":""72360"",""numOutputBytes"":""25228586""}"
+4,2026-12-17 13:05:50.566,WRITE,"{""mode"":""Overwrite"",""partitionBy"":""[]"",""predicate"":""_batch_id = 3""}","{""numFiles"":""3"",""numRemovedFiles"":""3"",""numRemovedBytes"":""17028957"",""numCopiedRows"":""0"",""numAddedChangeFiles"":""0"",""numDeletedRows"":""47927"",""numOutputRows"":""47927"",""numOutputBytes"":""17028957""}"

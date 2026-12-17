@@ -1,0 +1,16 @@
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+
+|violation_number|violation                                                             |inspections_with_violation|fail_rate_when_present|lift_vs_era_fail_rate|
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+
+|59              |PREVIOUS PRIORITY FOUNDATION VIOLATION CORRECTED                      |1880                      |0.8984                |3.95                 |
+|50              |HOT & COLD WATER AVAILABLE; ADEQUATE PRESSURE                         |1507                      |0.8076                |3.551                |
+|38              |INSECTS, RODENTS, & ANIMALS NOT PRESENT                               |20747                     |0.7934                |3.488                |
+|60              |PREVIOUS CORE VIOLATION CORRECTED                                     |6649                      |0.7619                |3.35                 |
+|48              |WAREWASHING FACILITIES: INSTALLED, MAINTAINED & USED; TEST STRIPS     |8435                      |0.7442                |3.272                |
+|10              |ADEQUATE HANDWASHING SINKS PROPERLY SUPPLIED AND ACCESSIBLE           |23093                     |0.6468                |2.844                |
+|54              |GARBAGE & REFUSE PROPERLY DISPOSED; FACILITIES MAINTAINED             |6157                      |0.643                 |2.827                |
+|52              |SEWAGE & WASTE WATER PROPERLY DISPOSED                                |2363                      |0.5798                |2.549                |
+|15              |FOOD SEPARATED AND PROTECTED                                          |612                       |0.5703                |2.507                |
+|64              |MISCELLANEOUS / PUBLIC HEALTH ORDERS                                  |706                       |0.5666                |2.491                |
+|33              |PROPER COOLING METHODS USED; ADEQUATE EQUIPMENT FOR TEMPERATURE CONTRO|4751                      |0.5433                |2.389                |
+|8               |HANDS CLEAN & PROPERLY WASHED                                         |887                       |0.54                  |2.374                |
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+

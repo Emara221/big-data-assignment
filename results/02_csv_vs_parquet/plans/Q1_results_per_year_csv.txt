@@ -1,0 +1,110 @@
+== Physical Plan ==
+AdaptiveSparkPlan (18)
++- == Final Plan ==
+   * Sort (11)
+   +- AQEShuffleRead (10)
+      +- ShuffleQueryStage (9), Statistics(sizeInBytes=5.1 KiB, rowCount=112)
+         +- Exchange (8)
+            +- * HashAggregate (7)
+               +- AQEShuffleRead (6)
+                  +- ShuffleQueryStage (5), Statistics(sizeInBytes=5.1 KiB, rowCount=112)
+                     +- Exchange (4)
+                        +- * HashAggregate (3)
+                           +- * Project (2)
+                              +- Scan csv  (1)
++- == Initial Plan ==
+   Sort (17)
+   +- Exchange (16)
+      +- HashAggregate (15)
+         +- Exchange (14)
+            +- HashAggregate (13)
+               +- Project (12)
+                  +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [inspection_date#10, results#12]
+Batched: false
+Location: InMemoryFileIndex [file:/workspace/data/raw/food_inspections_soda.csv]
+ReadSchema: struct<inspection_date:date,results:string>
+
+(2) Project [codegen id : 1]
+Output [2]: [results#12, year(inspection_date#10) AS _groupingexpression#138]
+Input [2]: [inspection_date#10, results#12]
+
+(3) HashAggregate [codegen id : 1]
+Input [2]: [results#12, _groupingexpression#138]
+Keys [2]: [_groupingexpression#138, results#12]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#139L]
+Results [3]: [_groupingexpression#138, results#12, count#140L]
+
+(4) Exchange
+Input [3]: [_groupingexpression#138, results#12, count#140L]
+Arguments: hashpartitioning(_groupingexpression#138, results#12, 16), ENSURE_REQUIREMENTS, [plan_id=37]
+
+(5) ShuffleQueryStage
+Output [3]: [_groupingexpression#138, results#12, count#140L]
+Arguments: 0
+
+(6) AQEShuffleRead
+Input [3]: [_groupingexpression#138, results#12, count#140L]
+Arguments: coalesced
+
+(7) HashAggregate [codegen id : 2]
+Input [3]: [_groupingexpression#138, results#12, count#140L]
+Keys [2]: [_groupingexpression#138, results#12]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#108L]
+Results [3]: [_groupingexpression#138 AS year#90, results#12, count(1)#108L AS count#109L]
+
+(8) Exchange
+Input [3]: [year#90, results#12, count#109L]
+Arguments: rangepartitioning(year#90 ASC NULLS FIRST, results#12 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=66]
+
+(9) ShuffleQueryStage
+Output [3]: [year#90, results#12, count#109L]
+Arguments: 1
+
+(10) AQEShuffleRead
+Input [3]: [year#90, results#12, count#109L]
+Arguments: coalesced
+
+(11) Sort [codegen id : 3]
+Input [3]: [year#90, results#12, count#109L]
+Arguments: [year#90 ASC NULLS FIRST, results#12 ASC NULLS FIRST], true, 0
+
+(12) Project
+Output [2]: [results#12, year(inspection_date#10) AS _groupingexpression#138]
+Input [2]: [inspection_date#10, results#12]
+
+(13) HashAggregate
+Input [2]: [results#12, _groupingexpression#138]
+Keys [2]: [_groupingexpression#138, results#12]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#139L]
+Results [3]: [_groupingexpression#138, results#12, count#140L]
+
+(14) Exchange
+Input [3]: [_groupingexpression#138, results#12, count#140L]
+Arguments: hashpartitioning(_groupingexpression#138, results#12, 16), ENSURE_REQUIREMENTS, [plan_id=17]
+
+(15) HashAggregate
+Input [3]: [_groupingexpression#138, results#12, count#140L]
+Keys [2]: [_groupingexpression#138, results#12]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#108L]
+Results [3]: [_groupingexpression#138 AS year#90, results#12, count(1)#108L AS count#109L]
+
+(16) Exchange
+Input [3]: [year#90, results#12, count#109L]
+Arguments: rangepartitioning(year#90 ASC NULLS FIRST, results#12 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=20]
+
+(17) Sort
+Input [3]: [year#90, results#12, count#109L]
+Arguments: [year#90 ASC NULLS FIRST, results#12 ASC NULLS FIRST], true, 0
+
+(18) AdaptiveSparkPlan
+Output [3]: [year#90, results#12, count#109L]
+Arguments: isFinalPlan=true
+

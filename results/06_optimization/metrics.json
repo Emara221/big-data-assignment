@@ -1,0 +1,198 @@
+{
+  "O1": [
+    {
+      "label": "flat parquet (no partitions)",
+      "first_run_s": 8.08,
+      "runs_s": [
+        0.826,
+        0.4,
+        0.338
+      ],
+      "median_s": 0.4,
+      "min_s": 0.338,
+      "max_s": 0.826,
+      "scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "1",
+          "scan time": "total (min, med, max (stageId: taskId))\n167 ms (35 ms, 39 ms, 57 ms (stage 11.0: task 18))",
+          "metadata time": "0 ms",
+          "size of files read": "96.7 MiB",
+          "number of output rows": "60,000"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (7)\n+- HashAggregate (6)\n   +- Exchange (5)\n      +- HashAggregate (4)\n         +- Project (3)\n            +- Filter (2)\n               +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [4]: [risk#5, inspection_date#10, results#12, inspection_year#17]\nBatched: true\nLocation: InMemoryFileIndex [file:/workspace/data/parquet/inspections_flat]\nPushedFilters: [IsNotNull(inspection_year), IsNotNull(inspection_date), EqualTo(inspection_year,2024)]\nReadSchema: struct<risk:string,inspection_date:date,results:string,inspection_year:int>\n\n(2) Filter\nInput [4]: [risk#5, inspection_date#10, results#12, inspection_year#17]\nCondition : (((isnotnull(inspection_year#17) AND isnotnull(inspection_date#10)) AND (inspection_year#17 = 2024)) AND (month(inspection_date#10) <= 3))\n\n(3) Project\nOutput [2]: [risk#5, results#12]\nInput [4]: [risk#5, inspection_date#10, results#12, inspection_year#17]\n\n(4) HashAggregate\nInput [2]: [risk#5, results#12]\nKeys [1]: [risk#5]\nFunctions [2]: [partial_count(1), partial_avg(cast((results#12 = Fail) as int))]\nAggregate Attributes [3]: [count#238L, sum#239, count#240L]\nResults [4]: [risk#5, count#241L, sum#242, count#243L]\n\n(5) Exchange\nInput [4]: [risk#5, count#241L, sum#242, count#243L]\nArguments: hashpartitioning(risk#5, 16), ENSURE_REQUIREMENTS, [plan_id=243]\n\n(6) HashAggregate\nInput [4]: [risk#5, count#241L, sum#242, count#243L]\nKeys [1]: [risk#5]\nFunctions [2]: [count(1), avg(cast((results#12 = Fail) as int))]\nAggregate Att"
+    },
+    {
+      "label": "partitioned parquet (inspection_year)",
+      "first_run_s": 0.434,
+      "runs_s": [
+        0.289,
+        0.318,
+        0.244
+      ],
+      "median_s": 0.289,
+      "min_s": 0.244,
+      "max_s": 0.318,
+      "scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "1",
+          "scan time": "total (min, med, max (stageId: taskId))\n65 ms (31 ms, 34 ms, 34 ms (stage 23.0: task 31))",
+          "dynamic partition pruning time": "0 ms",
+          "metadata time": "1 ms",
+          "size of files read": "6.5 MiB",
+          "number of output rows": "19,228",
+          "number of partitions read": "1"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (7)\n+- HashAggregate (6)\n   +- Exchange (5)\n      +- HashAggregate (4)\n         +- Project (3)\n            +- Filter (2)\n               +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]\nBatched: true\nLocation: InMemoryFileIndex [file:/workspace/data/parquet/inspections]\nPartitionFilters: [isnotnull(inspection_year#53), (inspection_year#53 = 2024)]\nPushedFilters: [IsNotNull(inspection_date)]\nReadSchema: struct<risk:string,inspection_date:date,results:string>\n\n(2) Filter\nInput [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]\nCondition : (isnotnull(inspection_date#46) AND (month(inspection_date#46) <= 3))\n\n(3) Project\nOutput [2]: [risk#41, results#48]\nInput [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]\n\n(4) HashAggregate\nInput [2]: [risk#41, results#48]\nKeys [1]: [risk#41]\nFunctions [2]: [partial_count(1), partial_avg(cast((results#48 = Fail) as int))]\nAggregate Attributes [3]: [count#410L, sum#411, count#412L]\nResults [4]: [risk#41, count#413L, sum#414, count#415L]\n\n(5) Exchange\nInput [4]: [risk#41, count#413L, sum#414, count#415L]\nArguments: hashpartitioning(risk#41, 16), ENSURE_REQUIREMENTS, [plan_id=488]\n\n(6) HashAggregate\nInput [4]: [risk#41, count#413L, sum#414, count#415L]\nKeys [1]: [risk#41]\nFunctions [2]: [count(1), avg(cast((results#48 = Fail) as int))]\nAggregate Attributes [2]: [count(1)#403L, avg(cast((results#48 = Fail) as int"
+    },
+    {
+      "label": "delta silver (partitioned)",
+      "first_run_s": 6.025,
+      "runs_s": [
+        1.21,
+        1.212,
+        1.111
+      ],
+      "median_s": 1.21,
+      "min_s": 1.111,
+      "max_s": 1.212,
+      "scan": [
+        {
+          "node": "Scan ExistingRDD Delta Table State with Stats #7 - file:///workspace/data/delta/silver_inspections/_delta_log",
+          "number of output rows": "41"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (7)\n+- HashAggregate (6)\n   +- Exchange (5)\n      +- HashAggregate (4)\n         +- Project (3)\n            +- Filter (2)\n               +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_inspections]\nPartitionFilters: [isnotnull(inspection_year#480), (inspection_year#480 = 2024)]\nPushedFilters: [IsNotNull(inspection_month), LessThanOrEqual(inspection_month,3)]\nReadSchema: struct<risk_level:string,inspection_month:int,is_fail:int>\n\n(2) Filter\nInput [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]\nCondition : (isnotnull(inspection_month#481) AND (inspection_month#481 <= 3))\n\n(3) Project\nOutput [2]: [risk_level#471, is_fail#489]\nInput [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]\n\n(4) HashAggregate\nInput [2]: [risk_level#471, is_fail#489]\nKeys [1]: [risk_level#471]\nFunctions [2]: [partial_count(1), partial_avg(is_fail#489)]\nAggregate Attributes [3]: [count#1491L, sum#1492, count#1493L]\nResults [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]\n\n(5) Exchange\nInput [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]\nArguments: hashpartitioning(risk_level#471, 16), ENSURE_REQUIREMENTS, [plan_id=904]\n\n(6) HashAggregate\nInput [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]\nKeys [1]: [risk_level#471]\nFunctions "
+    }
+  ],
+  "O2": {
+    "uncached": {
+      "first_run_s": 8.891,
+      "runs_s": [
+        8.004,
+        7.527,
+        6.756
+      ],
+      "median_s": 7.527,
+      "min_s": 6.756,
+      "max_s": 8.004
+    },
+    "cached": {
+      "first_run_s": 1.034,
+      "runs_s": [
+        0.618,
+        0.423,
+        0.521
+      ],
+      "median_s": 0.521,
+      "min_s": 0.423,
+      "max_s": 0.618
+    },
+    "materialize_s": 2.17,
+    "rows": 274631,
+    "storage": [
+      {
+        "id": 74,
+        "mem": 53368
+      },
+      {
+        "id": 78,
+        "mem": 42366
+      },
+      {
+        "id": 319,
+        "mem": 2908952
+      }
+    ]
+  },
+  "O3": [
+    {
+      "label": "sort-merge join (broadcast disabled)",
+      "first_run_s": 3.405,
+      "runs_s": [
+        2.401,
+        1.878,
+        1.786
+      ],
+      "median_s": 1.878,
+      "min_s": 1.786,
+      "max_s": 2.401,
+      "scan": [
+        {
+          "node": "Scan ExistingRDD Delta Table State with Stats #4 - file:///workspace/data/delta/gold_violation_frequency/_delta_log",
+          "number of output rows": "1"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (16)\n+- TakeOrderedAndProject (15)\n   +- HashAggregate (14)\n      +- Exchange (13)\n         +- HashAggregate (12)\n            +- Project (11)\n               +- SortMergeJoin Inner (10)\n                  :- Sort (4)\n                  :  +- Exchange (3)\n                  :     +- Filter (2)\n                  :        +- Scan parquet  (1)\n                  +- Sort (9)\n                     +- Exchange (8)\n                        +- Project (7)\n                           +- Filter (6)\n                              +- Scan parquet  (5)\n\n\n(1) Scan parquet \nOutput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_violations]\nPartitionFilters: [isnotnull(code_era#7133)]\nPushedFilters: [IsNotNull(violation_number)]\nReadSchema: struct<is_fail:int,violation_number:int>\n\n(2) Filter\nInput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nCondition : isnotnull(violation_number#7136)\n\n(3) Exchange\nInput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nArguments: hashpartitioning(code_era#7133, violation_number#7136, 16), ENSURE_REQUIREMENTS, [plan_id=4427]\n\n(4) Sort\nInput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nArguments: [code_era#7133 ASC NULLS FIRST, violation_number#7136 ASC NULLS FIRST], false, 0\n\n(5) Scan parquet \nOutput [3]: [code_era#7187, violation_number#7188, violation_desc#7189]\nBatched: true\nLocation: PreparedDeltaFile"
+    },
+    {
+      "label": "broadcast hash join (hint)",
+      "first_run_s": 1.923,
+      "runs_s": [
+        1.708,
+        1.798,
+        1.535
+      ],
+      "median_s": 1.708,
+      "min_s": 1.535,
+      "max_s": 1.798,
+      "scan": [
+        {
+          "node": "Scan ExistingRDD Delta Table State with Stats #4 - file:///workspace/data/delta/gold_violation_frequency/_delta_log",
+          "number of output rows": "1"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (13)\n+- TakeOrderedAndProject (12)\n   +- HashAggregate (11)\n      +- Exchange (10)\n         +- HashAggregate (9)\n            +- Project (8)\n               +- BroadcastHashJoin Inner BuildRight (7)\n                  :- Filter (2)\n                  :  +- Scan parquet  (1)\n                  +- BroadcastExchange (6)\n                     +- Project (5)\n                        +- Filter (4)\n                           +- Scan parquet  (3)\n\n\n(1) Scan parquet \nOutput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_violations]\nPartitionFilters: [isnotnull(code_era#7133)]\nPushedFilters: [IsNotNull(violation_number)]\nReadSchema: struct<is_fail:int,violation_number:int>\n\n(2) Filter\nInput [3]: [is_fail#7132, violation_number#7136, code_era#7133]\nCondition : isnotnull(violation_number#7136)\n\n(3) Scan parquet \nOutput [3]: [code_era#7187, violation_number#7188, violation_desc#7189]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/gold_violation_frequency]\nPushedFilters: [IsNotNull(code_era), IsNotNull(violation_number)]\nReadSchema: struct<code_era:string,violation_number:int,violation_desc:string>\n\n(4) Filter\nInput [3]: [code_era#7187, violation_number#7188, violation_desc#7189]\nCondition : (isnotnull(code_era#7187) AND isnotnull(violation_number#7188))\n\n(5) Project\nOutput [3]: [code_era#7187, violation_number#7188, violation_desc#7189 AS "
+    }
+  ],
+  "O4": {
+    "before": {
+      "label": "400 small files (400 files, 145.79 MB)",
+      "first_run_s": 9.135,
+      "runs_s": [
+        7.76,
+        7.555,
+        7.701
+      ],
+      "median_s": 7.701,
+      "min_s": 7.555,
+      "max_s": 7.76,
+      "scan": [
+        {
+          "node": "Scan ExistingRDD Delta Table State #0 - file:///workspace/data/delta/opt_small_files/_delta_log",
+          "number of output rows": "402"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (5)\n+- HashAggregate (4)\n   +- Exchange (3)\n      +- HashAggregate (2)\n         +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [2]: [facility_group#48106, violation_count#48129]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/opt_small_files]\nReadSchema: struct<facility_group:string,violation_count:int>\n\n(2) HashAggregate\nInput [2]: [facility_group#48106, violation_count#48129]\nKeys [1]: [facility_group#48106]\nFunctions [2]: [partial_avg(violation_count#48129), partial_count(1)]\nAggregate Attributes [3]: [sum#48320, count#48321L, count#48322L]\nResults [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]\n\n(3) Exchange\nInput [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]\nArguments: hashpartitioning(facility_group#48106, 16), ENSURE_REQUIREMENTS, [plan_id=5800]\n\n(4) HashAggregate\nInput [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]\nKeys [1]: [facility_group#48106]\nFunctions [2]: [avg(violation_count#48129), count(1)]\nAggregate Attributes [2]: [avg(violation_count#48129)#48206, count(1)#48207L]\nResults [3]: [facility_group#48106, avg(violation_count#48129)#48206 AS avg(violation_count)#48208, count(1)#48207L AS count(1)#48209L]\n\n(5) AdaptiveSparkPlan\nOutput [3]: [facility_group#48106, avg(violation_count)#48208, count(1)#48209L]\nArguments: isFinalPlan=false\n\n"
+    },
+    "after": {
+      "label": "after OPTIMIZE (1 files)",
+      "first_run_s": 0.574,
+      "runs_s": [
+        0.662,
+        0.713,
+        0.703
+      ],
+      "median_s": 0.703,
+      "min_s": 0.662,
+      "max_s": 0.713,
+      "scan": [
+        {
+          "node": "Scan ExistingRDD Delta Table State #1 - file:///workspace/data/delta/opt_small_files/_delta_log",
+          "number of output rows": "403"
+        }
+      ],
+      "plan_head": "== Physical Plan ==\nAdaptiveSparkPlan (5)\n+- HashAggregate (4)\n   +- Exchange (3)\n      +- HashAggregate (2)\n         +- Scan parquet  (1)\n\n\n(1) Scan parquet \nOutput [2]: [facility_group#51105, violation_count#51128]\nBatched: true\nLocation: PreparedDeltaFileIndex [file:/workspace/data/delta/opt_small_files]\nReadSchema: struct<facility_group:string,violation_count:int>\n\n(2) HashAggregate\nInput [2]: [facility_group#51105, violation_count#51128]\nKeys [1]: [facility_group#51105]\nFunctions [2]: [partial_avg(violation_count#51128), partial_count(1)]\nAggregate Attributes [3]: [sum#51319, count#51320L, count#51321L]\nResults [4]: [facility_group#51105, sum#51322, count#51323L, count#51324L]\n\n(3) Exchange\nInput [4]: [facility_group#51105, sum#51322, count#51323L, count#51324L]\nArguments: hashpartitioning(facility_group#51105, 16), ENSURE_REQUIREMENTS, [plan_id=6312]\n\n(4) HashAggregate\nInput [4]: [facility_group#51105, sum#51322, count#51323L, count#51324L]\nKeys [1]: [facility_group#51105]\nFunctions [2]: [avg(violation_count#51128), count(1)]\nAggregate Attributes [2]: [avg(violation_count#51128)#51205, count(1)#51206L]\nResults [3]: [facility_group#51105, avg(violation_count#51128)#51205 AS avg(violation_count)#51207, count(1)#51206L AS count(1)#51208L]\n\n(5) AdaptiveSparkPlan\nOutput [3]: [facility_group#51105, avg(violation_count)#51207, count(1)#51208L]\nArguments: isFinalPlan=false\n\n"
+    },
+    "optimize_s": 41.9,
+    "optimize_metrics": {
+      "numFilesAdded": 1,
+      "numFilesRemoved": 400
+    },
+    "files_before": 400,
+    "files_after": 1
+  }
+}

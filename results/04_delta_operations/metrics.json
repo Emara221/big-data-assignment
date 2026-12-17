@@ -1,0 +1,36 @@
+{
+  "merge_metrics": {
+    "numOutputRows": "11265",
+    "numTargetBytesAdded": "198092",
+    "numTargetRowsInserted": "1340",
+    "numTargetFilesAdded": "2",
+    "numTargetRowsMatchedDeleted": "0",
+    "numTargetFilesRemoved": "1",
+    "numTargetRowsMatchedUpdated": "5",
+    "executionTimeMs": "5437",
+    "numTargetDeletionVectorsUpdated": "0",
+    "numTargetRowsCopied": "9920",
+    "rewriteTimeMs": "1885",
+    "numTargetRowsUpdated": "5",
+    "numTargetDeletionVectorsRemoved": "0",
+    "numTargetRowsDeleted": "0",
+    "scanTimeMs": "3445",
+    "numSourceRows": "1345",
+    "numTargetDeletionVectorsAdded": "0",
+    "numTargetChangeFilesAdded": "0",
+    "numTargetRowsNotMatchedBySourceUpdated": "0",
+    "numTargetRowsNotMatchedBySourceDeleted": "0",
+    "numTargetBytesRemoved": "172465"
+  },
+  "time_travel_counts": {
+    "v0": 9925,
+    "v1": 19205,
+    "v2": 20545,
+    "timestampAsOf(v0 commit)": 9925
+  },
+  "schema_evolution": {
+    "rejected_without_mergeSchema": "[_LEGACY_ERROR_TEMP_DELTA_0007] A schema mismatch detected when writing to the Delta table (Table ID: 4288a2ab-c7c1-4597-ae71-1021dfb497f9)."
+  },
+  "constraint_violation": "An error occurred while calling o295.save.",
+  "silver_constraint_violation": "An error occurred while calling o45.sql."
+}

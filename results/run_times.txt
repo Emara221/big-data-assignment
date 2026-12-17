@@ -1,0 +1,7 @@
+01_ingest_csv_to_parquet finished in 207s
+02_csv_vs_parquet finished in 99s
+02_csv_vs_parquet finished in 351s
+03_pipeline_incremental finished in 549s
+04_delta_operations finished in 101s
+05_analysis finished in 90s
+06_optimization finished in 232s

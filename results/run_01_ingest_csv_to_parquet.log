@@ -1,0 +1,140 @@
+# 01_ingest -- started 2026-12-17T18:37:32
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-4aa44257-170f-4f73-a1d6-c37f94509856;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 647ms :: artifacts dl 22ms
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-4aa44257-170f-4f73-a1d6-c37f94509856
+	confs: [default]
+	0 artifacts copied, 3 already retrieved (0kB/15ms)
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+====================================================================================================
+== Dataset
+====================================================================================================
+CSV header      : ['inspection_id', 'dba_name', 'aka_name', 'license_', 'facility_type', 'risk', 'address', 'city', 'state', 'zip', 'inspection_date', 'inspection_type', 'results', 'violations', 'latitude', 'longitude', 'location']
+Date format     : yyyy-MM-dd'T'HH:mm:ss.SSS
+Header matches explicit schema order: True
+
+====================================================================================================
+== CSV read with explicit schema
+====================================================================================================
+struct<inspection_id:int,dba_name:string,aka_name:string,license_no:int,facility_type:string,risk:string,address:string,city:string,state:string,zip:string,inspection_date:date,inspection_type:string,results:string,violations:string,latitude:double,longitude:double,location:string,_corrupt_record:string>
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- results: string (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- location: string (nullable = true)
+ |-- _corrupt_record: string (nullable = true)
+
+26/12/17 18:37:59 WARN CSVHeaderChecker: CSV header does not conform to the schema.
+ Header: inspection_id, dba_name, aka_name, license_, facility_type, risk, address, city, state, zip, inspection_date, inspection_type, results, violations, latitude, longitude, location
+ Schema: inspection_id, dba_name, aka_name, license_no, facility_type, risk, address, city, state, zip, inspection_date, inspection_type, results, violations, latitude, longitude, location
+Expected: license_no but found: license_
+CSV file: file:///workspace/data/raw/food_inspections_soda.csv
+rows (multiLine=true) : 320,014
+rows (multiLine=false): 466,234   <- differs if quoted fields contain line breaks
+corrupt records       : 0
+null inspection_date  : 0
+inspection_date range : 2010-01-04 .. 2026-12-16
+
+-- sample rows (violations omitted)
++-------------+---------------------+---------------------+----------+-------------+-------------+---------------------+-------+-----+-----+---------------+---------------------+-------+-----------------+------------------+
+|inspection_id|             dba_name|             aka_name|license_no|facility_type|         risk|              address|   city|state|  zip|inspection_date|      inspection_type|results|         latitude|         longitude|
++-------------+---------------------+---------------------+----------+-------------+-------------+---------------------+-------+-----+-----+---------------+---------------------+-------+-----------------+------------------+
+|        44247|           EAT A PITA|           EAT A PITA|   1222441|   Restaurant|Risk 1 (High)|    3155 N HALSTED ST|CHICAGO|   IL|60657|     2010-01-05|            Complaint|   Pass|41.93944115701468|-87.64910277148812|
+|        44248|           LA GONDOLA|           LA GONDOLA|   1336561|   Restaurant|Risk 1 (High)|  2914 N ASHLAND AVE |CHICAGO|   IL|60657|     2010-01-21|              Canvass|   Pass|41.93467889167928|-87.66862496860755|
+|        44249| Azha Restaurant Inc.|      Azha Restaurant|   1334073|   Restaurant|Risk 1 (High)|   960 W BELMONT AVE |CHICAGO|   IL|60657|     2010-01-21|Canvass Re-Inspection|   Pass|41.94002687624888|-87.65381102535457|
+|        44250|SAINT JOSEPH HOSPITAL|SAINT JOSEPH HOSPITAL|   1144381|     Hospital|Risk 1 (High)|2900 N LAKE SHORE DR |CHICAGO|   IL|60657|     2010-02-09|              Canvass|   Pass|41.93440298707838|-87.63680583708285|
+|        44251|SAINT JOSEPH HOSPITAL|SAINT JOSEPH HOSPITAL|   1144380|     Hospital|Risk 1 (High)|2900 N LAKE SHORE DR |CHICAGO|   IL|60657|     2010-02-09|              Canvass|   Pass|41.93440298707838|-87.63680583708285|
++-------------+---------------------+---------------------+----------+-------------+-------------+---------------------+-------+-----+-----+---------------+---------------------+-------+-----------------+------------------+
+only showing top 5 rows
+
+-- rows per inspection year
++---------------+-----+
+|inspection_year|count|
++---------------+-----+
+|2010           |18068|
+|2011           |18747|
+|2012           |18866|
+|2013           |20947|
+|2014           |21540|
+|2015           |20911|
+|2016           |22818|
+|2017           |21587|
+|2018           |17191|
+|2019           |19052|
+|2020           |15123|
+|2021           |15868|
+|2022           |16936|
+|2023           |18261|
+|2024           |19228|
+|2025           |19205|
+|2026           |15666|
++---------------+-----+
+
+-- null count per column (raw)
++-------------+--------+--------+----------+-------------+----+-------+----+-----+---+---------------+---------------+-------+----------+--------+---------+--------+
+|inspection_id|dba_name|aka_name|license_no|facility_type|risk|address|city|state|zip|inspection_date|inspection_type|results|violations|latitude|longitude|location|
++-------------+--------+--------+----------+-------------+----+-------+----+-----+---+---------------+---------------+-------+----------+--------+---------+--------+
+|0            |0       |2424    |19        |5368         |88  |0      |185 |76   |43 |0              |1              |0      |90510     |1069    |1069     |1069    |
++-------------+--------+--------+----------+-------------+----+-------+----+-----+---+---------------+---------------+-------+----------+--------+---------+--------+
+
+====================================================================================================
+== CSV -> Parquet partitioned by inspection_year (snappy)
+====================================================================================================
+partitioned parquet write: 14.03s
+partitioned parquet size: {'bytes': 110479990, 'mb': 105.36, 'files': 17}
+flat parquet write: 15.01s size: {'bytes': 101400052, 'mb': 96.7, 'files': 1}
+partition folders: ['inspection_year=2010', 'inspection_year=2011', 'inspection_year=2012', 'inspection_year=2013', 'inspection_year=2014', 'inspection_year=2015', 'inspection_year=2016', 'inspection_year=2017', 'inspection_year=2018', 'inspection_year=2019', 'inspection_year=2020', 'inspection_year=2021', 'inspection_year=2022', 'inspection_year=2023', 'inspection_year=2024', 'inspection_year=2025', 'inspection_year=2026']
+parquet row count: 320014
+
+====================================================================================================
+== Parquet compression codecs
+====================================================================================================
+{'codec': 'snappy', 'size_mb': 105.36, 'files': 17, 'write_s': 9.59, 'scan_median_s': 1.875, 'scan_runs_s': [3.041, 1.426, 1.875]}
+{'codec': 'gzip', 'size_mb': 60.37, 'files': 17, 'write_s': 9.28, 'scan_median_s': 1.165, 'scan_runs_s': [1.224, 1.165, 1.129]}
+{'codec': 'zstd', 'size_mb': 55.54, 'files': 17, 'write_s': 8.75, 'scan_median_s': 1.15, 'scan_runs_s': [1.162, 1.15, 1.096]}
+{'codec': 'lz4', 'size_mb': 98.18, 'files': 17, 'write_s': 9.25, 'scan_median_s': 1.33, 'scan_runs_s': [1.432, 1.276, 1.33]}
+{'codec': 'uncompressed', 'size_mb': 293.67, 'files': 17, 'write_s': 18.0, 'scan_median_s': 2.07, 'scan_runs_s': [2.07, 2.182, 2.022]}
+
+-- codec comparison (raw CSV = 347.88 MB)
++------------+-------+------------+-----+-------+-------------+
+|codec       |size_mb|ratio_vs_csv|files|write_s|scan_median_s|
++------------+-------+------------+-----+-------+-------------+
+|snappy      |105.36 |3.3         |17   |9.59   |1.875        |
+|gzip        |60.37  |5.76        |17   |9.28   |1.165        |
+|zstd        |55.54  |6.26        |17   |8.75   |1.15         |
+|lz4         |98.18  |3.54        |17   |9.25   |1.33         |
+|uncompressed|293.67 |1.18        |17   |18.0   |2.07         |
++------------+-------+------------+-----+-------+-------------+
+# 01_ingest -- finished 2026-12-17T18:40:54

@@ -1,0 +1,64 @@
+== Physical Plan ==
+AdaptiveSparkPlan (10)
++- HashAggregate (9)
+   +- Exchange (8)
+      +- HashAggregate (7)
+         +- InMemoryTableScan (1)
+               +- InMemoryRelation (2)
+                     +- * Project (6)
+                        +- * Filter (5)
+                           +- * ColumnarToRow (4)
+                              +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [risk_level#471, violation_count#492]
+Arguments: [risk_level#471, violation_count#492]
+
+(2) InMemoryRelation
+Arguments: [inspection_year#480, inspection_month#481, risk_level#471, facility_group#469, zip#476, result#487, is_fail#489, violation_count#492], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@2ec3aab9,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [inspection_year#480, inspection_month#481, risk_level#471, facility_group#469, zip#476, result#487, is_fail#489, violation_count#492]
++- *(1) Filter (isnotnull(is_conclusive#488) AND is_conclusive#488)
+   +- *(1) ColumnarToRow
+      +- FileScan parquet [facility_group#469,risk_level#471,zip#476,inspection_month#481,result#487,is_conclusive#488,is_fail#489,violation_count#492,inspection_year#480] Batched: true, DataFilters: [isnotnull(is_conclusive#488), is_conclusive#488], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/workspace/data/delta/silver_inspections], PartitionFilters: [], PushedFilters: [IsNotNull(is_conclusive), EqualTo(is_conclusive,true)], ReadSchema: struct<facility_group:string,risk_level:string,zip:string,inspection_month:int,result:string,is_c...
+,None)
+
+(3) Scan parquet 
+Output [9]: [facility_group#469, risk_level#471, zip#476, inspection_month#481, result#487, is_conclusive#488, is_fail#489, violation_count#492, inspection_year#480]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_inspections]
+PushedFilters: [IsNotNull(is_conclusive), EqualTo(is_conclusive,true)]
+ReadSchema: struct<facility_group:string,risk_level:string,zip:string,inspection_month:int,result:string,is_conclusive:boolean,is_fail:int,violation_count:int>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [9]: [facility_group#469, risk_level#471, zip#476, inspection_month#481, result#487, is_conclusive#488, is_fail#489, violation_count#492, inspection_year#480]
+
+(5) Filter [codegen id : 1]
+Input [9]: [facility_group#469, risk_level#471, zip#476, inspection_month#481, result#487, is_conclusive#488, is_fail#489, violation_count#492, inspection_year#480]
+Condition : (isnotnull(is_conclusive#488) AND is_conclusive#488)
+
+(6) Project [codegen id : 1]
+Output [8]: [inspection_year#480, inspection_month#481, risk_level#471, facility_group#469, zip#476, result#487, is_fail#489, violation_count#492]
+Input [9]: [facility_group#469, risk_level#471, zip#476, inspection_month#481, result#487, is_conclusive#488, is_fail#489, violation_count#492, inspection_year#480]
+
+(7) HashAggregate
+Input [2]: [risk_level#471, violation_count#492]
+Keys [1]: [risk_level#471]
+Functions [1]: [partial_avg(violation_count#492)]
+Aggregate Attributes [2]: [sum#7091, count#7092L]
+Results [3]: [risk_level#471, sum#7093, count#7094L]
+
+(8) Exchange
+Input [3]: [risk_level#471, sum#7093, count#7094L]
+Arguments: hashpartitioning(risk_level#471, 16), ENSURE_REQUIREMENTS, [plan_id=3009]
+
+(9) HashAggregate
+Input [3]: [risk_level#471, sum#7093, count#7094L]
+Keys [1]: [risk_level#471]
+Functions [1]: [avg(violation_count#492)]
+Aggregate Attributes [1]: [avg(violation_count#492)#6967]
+Results [2]: [risk_level#471, avg(violation_count#492)#6967 AS avg(violation_count)#6968]
+
+(10) AdaptiveSparkPlan
+Output [2]: [risk_level#471, avg(violation_count)#6968]
+Arguments: isFinalPlan=false
+

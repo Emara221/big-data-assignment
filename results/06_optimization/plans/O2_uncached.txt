@@ -1,0 +1,47 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [risk_level#471, is_conclusive#488, violation_count#492, inspection_year#480]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_inspections]
+PushedFilters: [IsNotNull(is_conclusive), EqualTo(is_conclusive,true)]
+ReadSchema: struct<risk_level:string,is_conclusive:boolean,violation_count:int>
+
+(2) Filter
+Input [4]: [risk_level#471, is_conclusive#488, violation_count#492, inspection_year#480]
+Condition : (isnotnull(is_conclusive#488) AND is_conclusive#488)
+
+(3) Project
+Output [2]: [risk_level#471, violation_count#492]
+Input [4]: [risk_level#471, is_conclusive#488, violation_count#492, inspection_year#480]
+
+(4) HashAggregate
+Input [2]: [risk_level#471, violation_count#492]
+Keys [1]: [risk_level#471]
+Functions [1]: [partial_avg(violation_count#492)]
+Aggregate Attributes [2]: [sum#3110, count#3111L]
+Results [3]: [risk_level#471, sum#3112, count#3113L]
+
+(5) Exchange
+Input [3]: [risk_level#471, sum#3112, count#3113L]
+Arguments: hashpartitioning(risk_level#471, 16), ENSURE_REQUIREMENTS, [plan_id=2056]
+
+(6) HashAggregate
+Input [3]: [risk_level#471, sum#3112, count#3113L]
+Keys [1]: [risk_level#471]
+Functions [1]: [avg(violation_count#492)]
+Aggregate Attributes [1]: [avg(violation_count#492)#3029]
+Results [2]: [risk_level#471, avg(violation_count#492)#3029 AS avg(violation_count)#3030]
+
+(7) AdaptiveSparkPlan
+Output [2]: [risk_level#471, avg(violation_count)#3030]
+Arguments: isFinalPlan=false
+

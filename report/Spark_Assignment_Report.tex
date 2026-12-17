@@ -1,0 +1,354 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{figures/}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=5pt,
+  belowskip=5pt
+}
+
+\begin{document}
+
+{\Large\bfseries Chicago Food Inspections: Spark Lakehouse Pipeline}\par\vspace{4pt}
+\begin{tabular}{@{}ll}
+Student: & Mohamed Emara \quad ID: 202201012 \\
+Course:  & Big Data Engineering with Apache Spark -- CIE427, Fall 2026 \\
+Stack:   & Apache Spark 3.5.3, Delta Lake 3.2.1, Python 3.11, OpenJDK 17 (Docker, \cmd{local[4]}, 2\,GB driver) \\
+Run on:  & 17 December 2026
+\end{tabular}
+\vspace{3pt}\hrule\vspace{8pt}
+
+% ==============================================================================
+\section{Dataset and Environment}
+
+We use the \textbf{full} City of Chicago Food Inspections dataset (\cmd{4ijn-s7e5}), downloaded on \textbf{2026-12-17}.
+Because the single-stream v3 CSV export endpoint throttled to $\sim$16\,KB/s ($\sim$5 hours for 350\,MB), we fetched the exact same dataset through the City of Chicago Socrata SODA CSV endpoint (\cmd{https://data.cityofchicago.org/resource/4ijn-s7e5.csv}) in 65 deterministic pages of 5,000 rows ordered by \cmd{inspection\_id} (\cmd{scripts/download\_data.py}), producing a single 347.88\,MiB raw CSV file with all \textbf{320,014} inspection records spanning \textbf{2010-01-04 to 2026-12-16} (17 calendar years, zero corrupt records, zero null inspection dates).
+
+All pipeline stages run reproducibly inside a Docker container (\cmd{docker-compose.yml}, \cmd{docker/Dockerfile}) with Spark 3.5.3, Delta Lake 3.2.1, and pre-cached Ivy JARs. Central paths, batch boundaries, and Spark settings are externalized in \cmd{conf/pipeline.yaml}.
+
+% ==============================================================================
+\section{CSV to Parquet Conversion and Query Comparison}
+
+\subsection{Explicit Schema and Multiline CSV Ingestion}
+In \cmd{src/schema.py} and \cmd{src/01\_ingest\_csv\_to\_parquet.py}, the raw CSV is loaded with an explicit 17-column \cmd{StructType} plus \cmd{\_corrupt\_record} in \cmd{PERMISSIVE} mode, renaming headers to snake\_case for Delta compatibility and keeping \cmd{zip} as \cmd{STRING} to preserve leading zeros and catch malformed postal codes. Crucially, enabling \cmd{multiLine=true} is mandatory because quoted \cmd{violations} and \cmd{location} fields contain embedded newlines:
+
+\begin{itemize}
+  \item \cmd{multiLine=true}: \textbf{320,014} rows (matches SODA API count exactly; 0 corrupt records; 0 null dates).
+  \item \cmd{multiLine=false}: \textbf{466,234} rows (+146,220 spurious split lines).
+\end{itemize}
+
+\begin{lstlisting}[language=Python,caption={Explicit schema excerpt from src/schema.py}]
+RAW_SCHEMA = StructType([
+    StructField("inspection_id", IntegerType(), True), StructField("dba_name", StringType(), True),
+    StructField("aka_name", StringType(), True),       StructField("license_no", IntegerType(), True),
+    StructField("facility_type", StringType(), True),  StructField("risk", StringType(), True),
+    StructField("address", StringType(), True),        StructField("city", StringType(), True),
+    StructField("state", StringType(), True),          StructField("zip", StringType(), True),
+    StructField("inspection_date", DateType(), True),  StructField("inspection_type", StringType(), True),
+    StructField("results", StringType(), True),        StructField("violations", StringType(), True),
+    StructField("latitude", DoubleType(), True),       StructField("longitude", DoubleType(), True),
+    StructField("location", StringType(), True),       StructField("_corrupt_record", StringType(), True),
+])
+\end{lstlisting}
+
+We convert the dataset to Parquet partitioned by \cmd{inspection\_year} (17 yearly partitions, 2010--2026) using \cmd{repartition("inspection\_year")} so each partition writes one well-sized file (17 files total, 105.36\,MiB with Snappy vs.\ 347.88\,MiB raw CSV --- a \textbf{69.7\% storage reduction}). We also write an unpartitioned copy (\cmd{inspections\_flat}, 96.70\,MiB, 1 file) for the partition-pruning experiment in Section~5.
+
+\subsection{Parquet Compression Comparison}
+We tested five Parquet compression codecs on the full year-partitioned dataset, measuring storage size, compression ratio vs.\ raw CSV, write time, and median full-scan read time over the largest column (\cmd{violations}, 1 warmup + 3 timed runs).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Codec & Size (MiB) & Ratio vs.\ CSV & Files & Write time (s) & Full-scan median (s) \\
+\midrule
+uncompressed & 293.67 & 1.18$\times$ & 17 & 18.00 & 2.070 \\
+snappy       & 105.36 & 3.30$\times$ & 17 &  9.59 & 1.875 \\
+lz4          &  98.18 & 3.54$\times$ & 17 &  9.25 & 1.330 \\
+gzip         &  60.37 & 5.76$\times$ & 17 &  9.28 & 1.165 \\
+\textbf{zstd}& \textbf{55.54} & \textbf{6.26$\times$} & 17 & \textbf{8.75} & \textbf{1.150} \\
+\bottomrule
+\end{tabular}
+\caption{Parquet compression benchmark across 320,014 rows (raw CSV = 347.88\,MiB).}
+\end{table}
+
+\textbf{Observation:} \cmd{zstd} dominates on every axis (6.26$\times$ smaller than CSV, fastest write at 8.75\,s, fastest scan at 1.15\,s) because the long repetitive English text in \cmd{violations} compresses heavily, reducing disk I/O enough to outweigh decompression CPU cost. Snappy remains the default for the main pipeline for broad ecosystem compatibility, while \cmd{zstd} is recommended for archival/cold layers.
+
+\subsection{Equivalent Analytical Queries: CSV vs.\ Partitioned Parquet}
+In \cmd{src/02\_csv\_vs\_parquet.py}, four equivalent analytical queries were executed on both raw CSV and Snappy year-partitioned Parquet (rebuilding the query DataFrame on every run to prevent AQE stage reuse; 1 warmup + 3 timed runs). All four queries produced \textbf{100\% identical results}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Query & Workload & CSV (s) & Parquet (s) & Speedup & Identical \\
+\midrule
+Q1 & Inspections by year \& result (full scan, 2 cols) & 14.519 & 0.655 & \textbf{22.17$\times$} & True \\
+Q2 & Fail rate by risk in 2023 (year filter)           & 11.847 & 0.245 & \textbf{48.36$\times$} & True \\
+Q3 & Top facilities by avg.\ violations (wide text)    & 15.523 & 2.304 & \textbf{6.74$\times$}  & True \\
+Q4 & Top failing ZIPs since 2020 (year + result)       & 11.974 & 0.251 & \textbf{47.71$\times$} & True \\
+\bottomrule
+\end{tabular}
+\caption{Median query latency on raw CSV (347.88\,MiB) vs.\ year-partitioned Snappy Parquet (105.36\,MiB).}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{csv_parquet_codecs.png}
+  \caption{Left: CSV vs.\ partitioned Parquet latency across Q1--Q4. Right: Parquet compression codec storage vs.\ full-scan read time.}
+\end{figure}
+
+\textbf{Query plan evidence (Q2):} Comparing \cmd{explain("formatted")} for Q2 shows why Parquet is 48.36$\times$ faster:
+\begin{lstlisting}[caption={Scan node excerpt from Q2 CSV vs.\ Q2 Parquet plans (results/02\_csv\_vs\_parquet/plans/)}]
+# CSV plan (Q2_fail_rate_by_risk_2023_csv.txt):
+(1) Scan csv   Batched: false | PushedFilters: [IsNotNull(inspection_date)]
+    ReadSchema: struct<risk:string,inspection_date:date,results:string>
+(2) Filter     Condition: (isnotnull(inspection_date) AND (year(inspection_date) = 2023))
+
+# Parquet plan (Q2_fail_rate_by_risk_2023_parquet.txt):
+(1) Scan parquet   Batched: true | PartitionFilters: [isnotnull(inspection_year), (inspection_year = 2023)]
+    ReadSchema: struct<risk:string,results:string>
+\end{lstlisting}
+The CSV scan must sequentially parse all 347.88\,MiB (including every multiline quoted \cmd{violations} string) in non-batched mode before evaluating \cmd{year(inspection\_date) = 2023}. The Parquet plan prunes 16 of 17 yearly partitions via \cmd{PartitionFilters}, projects only \cmd{risk} and \cmd{results} (\cmd{ReadSchema} drops \cmd{violations} and 13 other columns), and reads in vectorized batches (\cmd{Batched: true}). Even on Q3---which explicitly reads the wide \cmd{violations} text column---Parquet is still 6.74$\times$ faster due to columnar encoding and multi-file parallelism across 17 yearly files.
+
+% ==============================================================================
+\section{Lakehouse Pipeline and Delta Lake}
+
+We implemented the full Medallion architecture in \cmd{src/lakehouse.py} and \cmd{src/03\_pipeline\_incremental.py}:
+\[
+  \text{CSV (Raw)} \longrightarrow \text{Parquet} \longrightarrow \text{Bronze Delta} \longrightarrow \text{Silver Delta} \longrightarrow \text{Gold Delta}
+\]
+
+\subsection{Medallion Layers and Data Cleaning}
+\begin{enumerate}
+  \item \textbf{Bronze (\cmd{bronze\_inspections}, 121.62\,MiB, 320,014 rows):} Raw Parquet rows augmented with ingestion lineage (\cmd{\_batch\_id}, \cmd{\_ingested\_at}, \cmd{\_source}), partitioned by \cmd{inspection\_year}.
+  \item \textbf{Silver (\cmd{silver\_inspections}, 143.53\,MiB, 320,014 rows; \cmd{silver\_violations}, 92.16\,MiB, 1,034,647 rows):}
+    \begin{itemize}
+      \item Trims/collapses whitespace, uppercases \cmd{dba\_name}/\cmd{aka\_name}/\cmd{address}, fixes city typos (e.g., \cmd{CHCICAGO}, \cmd{CHICAGOI} $\to$ \cmd{CHICAGO} via Levenshtein distance $\le 2$), infers missing \cmd{IL}/\cmd{CHICAGO} for \cmd{606xx} ZIPs, normalizes 5-digit \cmd{zip}, nulls non-positive \cmd{license\_no} and out-of-range coordinates.
+      \item Standardizes \cmd{results} (\cmd{Pass w/ Conditions} $\to$ \cmd{Pass with Conditions}), maps 500+ raw \cmd{facility\_type} strings into 9 analytical \cmd{facility\_group} buckets, extracts \cmd{risk\_level}/\cmd{risk\_rank}, flags \cmd{is\_reinspection} and \cmd{is\_conclusive}, and tags \cmd{code\_era} (\cmd{pre-2018-07} vs.\ \cmd{post-2018-07}) to account for Chicago's July 1, 2018 food-code renumbering.
+      \item Computes a SHA-256 \cmd{\_row\_hash} over all business columns, removes exact and key duplicates via window ranking, and parses the pipe-delimited \cmd{violations} field via \cmd{posexplode} + regex into \cmd{silver\_violations} (\cmd{violation\_number}, \cmd{violation\_desc}, \cmd{comments} --- 1,034,647 individual violations).
+    \end{itemize}
+  \item \textbf{Gold (8 Delta tables):} \cmd{gold\_kpis}, \cmd{gold\_outcomes\_monthly}, \cmd{gold\_outcomes\_by\_risk}, \cmd{gold\_outcomes\_by\_facility}, \cmd{gold\_outcomes\_by\_inspection\_type}, \cmd{gold\_outcomes\_by\_zip}, \cmd{gold\_violation\_frequency}, and \cmd{gold\_establishments} (44,152 licensed establishments).
+\end{enumerate}
+
+\subsection{Data Quality Checks and Quarantine}
+Every batch evaluates 11 rules (4 \emph{critical}, 7 \emph{warning}) plus 2 deduplication metrics, logging per-batch counts to the Delta table \cmd{dq\_results}. Rows failing any critical rule are routed to \cmd{silver\_quarantine} with their failed rule list rather than entering Silver; warning violations are retained in Silver with their rule names recorded in \cmd{dq\_failed\_rules} for downstream filtering.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Rule & Severity & Failed rows & Checked rows & Failed \% \\
+\midrule
+\cmd{inspection\_id\_not\_null}       & critical & 0     & 320,014 & 0.000\% \\
+\cmd{inspection\_date\_valid}        & critical & 0     & 320,014 & 0.000\% \\
+\cmd{result\_in\_domain}             & critical & 0     & 320,014 & 0.000\% \\
+\cmd{dba\_name\_not\_null}           & critical & 0     & 320,014 & 0.000\% \\
+\cmd{exact\_duplicate\_rows} / \cmd{dup\_id} & info & 0 / 0 & 320,014 & 0.000\% \\
+\cmd{facility\_type\_present}        & warning  & 5,368 & 320,014 & 1.677\% \\
+\cmd{fail\_has\_violations}          & warning  & 3,673 & 320,014 & 1.148\% \\
+\cmd{geo\_in\_chicago\_bbox}         & warning  & 1,069 & 320,014 & 0.334\% \\
+\cmd{license\_no\_present}           & warning  &   864 & 320,014 & 0.270\% \\
+\cmd{city\_is\_chicago}              & warning  &   341 & 320,014 & 0.107\% \\
+\cmd{risk\_known}                    & warning  &    88 & 320,014 & 0.027\% \\
+\cmd{zip\_5\_digits}                 & warning  &    43 & 320,014 & 0.013\% \\
+\bottomrule
+\end{tabular}
+\caption{Data quality audit across all 320,014 rows (from \cmd{results/03\_pipeline\_incremental/dq\_summary.txt}).}
+\end{table}
+
+\subsection{Delta Lake Operations, History, and Constraints}
+In addition to the production \cmd{APPEND}/\cmd{MERGE} operations in the pipeline, \cmd{src/04\_delta\_operations.py} exercises every required Delta feature on a dedicated table (\cmd{demo\_inspections}) and verifies constraints on \cmd{silver\_inspections}:
+
+\begin{itemize}
+  \item \textbf{v0 (WRITE):} Created from Jan--Jun 2025 Silver rows (\textbf{9,925} rows, 1 file).
+  \item \textbf{v1 (APPEND):} Appended Jul--Dec 2025 rows (+9,280 $\to$ \textbf{19,205} rows).
+  \item \textbf{v2 (MERGE):} Upserted 5 result corrections (\cmd{Pass with Conditions} $\to$ \cmd{Pass} for IDs 2609909, 2609928, 2609937, 2609939, 2609946) plus 1,340 new Jan 2026 rows (\cmd{numTargetRowsUpdated=5}, \cmd{numTargetRowsInserted=1340} $\to$ \textbf{20,545} rows).
+  \item \textbf{Time Travel:} Verified \cmd{versionAsOf=0} (9,925), \cmd{versionAsOf=1} (19,205), \cmd{versionAsOf=2} (20,545), \cmd{timestampAsOf(v0)} (9,925), SQL \cmd{VERSION AS OF 0}, and a side-by-side join of v1 vs.\ v2 confirming the 5 corrected rows flipped from \cmd{Pass with Conditions} to \cmd{Pass}.
+  \item \textbf{v3 (Schema Evolution):} Appending 3 rows with two new columns (\cmd{inspector\_team}, \cmd{reinspection\_due}) was \textbf{rejected} without \cmd{mergeSchema} (\cmd{\_LEGACY\_ERROR\_TEMP\_DELTA\_0007: A schema mismatch detected}). Re-running with \cmd{.option("mergeSchema", "true")} evolved the schema cleanly: all 20,545 historical rows read \cmd{NULL} in the new columns while the 3 new rows hold \cmd{"NORTH-2"}.
+  \item \textbf{v4--v5 (Constraints \& Validation):} Added \cmd{CHECK} constraints \cmd{violation\_count >= 0} and \cmd{result IN (...)} on \cmd{demo\_inspections}, and \cmd{valid\_inspection\_date} ($\ge$ \cmd{2010-01-01}), \cmd{valid\_result}, and \cmd{inspection\_id\_not\_null} on \cmd{silver\_inspections}. Attempting to insert an invalid row (\cmd{result='PASSED??'}, \cmd{violation\_count=-1}) into \cmd{demo\_inspections} or a \cmd{2005-01-01} inspection into \cmd{silver\_inspections} threw a Delta invariant violation and left row counts unchanged (20,548 $\to$ 20,548).
+  \item \textbf{v6 (RESTORE):} Executed \cmd{RESTORE TABLE ... TO VERSION AS OF 1}, returning the table to 19,205 rows while preserving full auditability in \cmd{DESCRIBE HISTORY}.
+\end{itemize}
+
+\begin{table}[H]
+\centering\scriptsize
+\begin{tabular}{@{}clll@{}}
+\toprule
+Ver. & Timestamp (CST) & Operation & Key parameters / metrics \\
+\midrule
+0 & 2026-12-17 13:10:00 & WRITE          & \cmd{ErrorIfExists}, \cmd{partitionBy=["inspection\_year"]}, 9,925 rows \\
+1 & 2026-12-17 13:10:07 & WRITE          & \cmd{Append}, 9,280 rows (total 19,205) \\
+2 & 2026-12-17 13:10:19 & MERGE          & \cmd{updated=5}, \cmd{inserted=1340}, \cmd{copied=9920} (total 20,545) \\
+3 & 2026-12-17 13:10:38 & WRITE          & \cmd{Append} with \cmd{mergeSchema=true}, +3 rows, +2 columns \\
+4 & 2026-12-17 13:10:42 & ADD CONSTRAINT & \cmd{violation\_count\_non\_negative: violation\_count >= 0} \\
+5 & 2026-12-17 13:10:44 & ADD CONSTRAINT & \cmd{result\_domain: result IN ('Pass','Fail',...)} \\
+6 & 2026-12-17 13:10:57 & RESTORE        & \cmd{version=1}, \cmd{restoredFiles=1}, \cmd{removedFiles=3} (total 19,205) \\
+\bottomrule
+\end{tabular}
+\caption{Complete \cmd{DESCRIBE HISTORY} of \cmd{demo\_inspections} (from \cmd{results/04\_delta\_operations/console.log}).}
+\end{table}
+
+% ==============================================================================
+\section{Analysis, KPIs, and Findings}
+
+All analytical queries (\cmd{src/05\_analysis.py}) execute in Spark SQL against the Gold and Silver Delta tables over the \textbf{274,631} conclusive inspections (\cmd{Pass}, \cmd{Pass with Conditions}, \cmd{Fail}).
+
+\subsection{Key Performance Indicators (Gold KPI Table)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+KPI & Definition & Value \\
+\midrule
+K1 Pass rate & Share of conclusive inspections that passed (Pass + Pass w/ Conditions) & \textbf{77.57\%} \\
+K2 Fail rate & Share of conclusive inspections that failed & \textbf{22.43\%} \\
+K3 Conditional pass share & Share of conclusive inspections passing with conditions & \textbf{17.23\%} \\
+K4 Avg.\ violations / inspection & Mean violations cited per conclusive inspection & \textbf{3.75} \\
+K5 Avg.\ violations (failed) & Mean violations cited on a failed inspection & \textbf{6.25} \\
+K6 Re-inspection pass rate & Share of re-inspections that pass (Pass or Pass w/ Conditions) & \textbf{90.23\%} \\
+K7 Canvass fail rate & Fail rate of routine canvass inspections & \textbf{19.74\%} \\
+K8 Repeat failure rate & Share of licensed establishments ($\ge 2$ inspections) with $\ge 2$ fails & \textbf{40.81\%} \\
+K9 High-risk fail rate & Fail rate of Risk 1 (High) establishments & \textbf{21.84\%} \\
+\bottomrule
+\end{tabular}
+\caption{Nine KPIs persisted in \cmd{gold\_kpis} (\cmd{results/05\_analysis/kpis.txt}).}
+\end{table}
+
+\subsection{Outcomes by Time, Risk, Facility Type, and Location}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{outcomes_by_year.png}
+  \caption{Annual conclusive inspection volume (left) and outcome rates (right), highlighting the July 2018 Chicago Food Code revision.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fail_rate_breakdowns.png}
+  \caption{Inspection failure rates by Risk level (left), Facility group (center), and Inspection category / re-inspection flag (right).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{violations.png}
+  \caption{Post-July 2018 violations: most frequent overall (left) vs.\ highest failure rate when cited, min.\ 500 occurrences (right).}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\linewidth]{zip_fail_map.png}
+  \caption{Spatial distribution of failure rates by ZIP code (min.\ 300 inspections; marker size $\propto$ inspection volume).}
+\end{figure}
+
+\subsection{Key Analytical Findings}
+\begin{enumerate}
+  \item \textbf{The July 2018 Food Code dramatically shifted conditional passes without changing the overall fail rate.}
+    Before 2018, \cmd{Pass with Conditions} averaged 8--13\% of conclusive inspections. After Chicago adopted the FDA Food Code on July 1, 2018, conditional passes surged to \textbf{34.75\%} in 2018 and peaked at \textbf{49.26\%} in 2019 (mean violations jumped from 3.34 in 2017 to 5.50 in 2019), while the overall failure rate stayed remarkably steady at 22.3--22.4\%. Since 2020, conditional passes have gradually declined back to 14.3\% in 2026.
+
+  \item \textbf{The Risk-Level Paradox: Risk 3 (Low) facilities fail more often than Risk 1 (High) facilities.}
+    Risk 1 (High) establishments account for 208,973 inspections and average more violations (3.92), yet fail \textbf{21.84\%} of the time. Risk 3 (Low) venues average fewer violations (2.63) yet fail \textbf{29.03\%} of the time (5,170 / 17,812). Breakdown by facility and inspection type explains why: Grocery/Stores (26.51\% fail), Mobile food (26.99\%), and Taverns/Bars (35.60\%) fail far more often than Restaurants (21.69\%) or Schools (22.30\%), and unscheduled \textbf{Complaint} (35.24\% fail) and \textbf{License} (34.33\% fail) inspections fail over 50\% more often than routine \textbf{Canvass} inspections (22.63\% initial; 8.77\% re-inspection).
+
+  \item \textbf{Pest presence and uncorrected prior violations are the strongest predictors of inspection failure.}
+    In the post-2018 food code, Violation \#55 (\emph{Physical Facilities Installed, Maintained \& Clean}) is the most common citation (47.25\% of inspections, 58,311 cases, 48.55\% fail rate). However, \textbf{Violation \#38 (\emph{Insects, Rodents, \& Animals Not Present})} appears in 20,747 inspections (16.81\%) and triggers a \textbf{79.34\% failure rate} (3.49$\times$ lift over the era baseline), while \textbf{Violation \#59 (\emph{Previous Priority Foundation Violation Corrected})} triggers an \textbf{89.84\% failure rate} (3.95$\times$ lift) and \textbf{Violation \#50 (\emph{Hot \& Cold Water Available})} triggers an \textbf{80.76\% failure rate} (3.55$\times$ lift).
+
+  \item \textbf{Re-inspections rapidly resolve most failures, and failure risk clusters spatially.}
+    Following a failed inspection, the next inspection occurs a median of \textbf{7 days} later and results in \cmd{Pass} 76.84\% of the time and \cmd{Pass with Conditions} 11.44\% of the time (88.28\% combined pass; only 11.72\% fail again). Across ZIP codes with $\ge$1,000 inspections, failure rates span nearly 10 percentage points---highest on the South and West Sides: \cmd{60619} (29.71\%), \cmd{60628} (28.36\%), \cmd{60620} (28.24\%), and \cmd{60651} (28.19\%).
+\end{enumerate}
+
+% ==============================================================================
+\section{Incremental Processing and Query Optimization}
+
+\subsection{Date-Based Incremental Batches and Idempotency}
+The dataset was split into four chronological batches processed sequentially in \cmd{src/03\_pipeline\_incremental.py}. Batch 1 initializes Bronze, Silver (with \cmd{CHECK} constraints), and Gold. Batches 2--4 append to Bronze, \cmd{MERGE} into Silver on \cmd{(inspection\_year, inspection\_id)} with a hash guard (\cmd{t.\_row\_hash <> s.\_row\_hash}), replace that batch's rows in \cmd{silver\_violations} via \cmd{replaceWhere}, and rebuild Gold. Finally, \textbf{Batch 3 is rerun} after Batch 4 to verify idempotency.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cllrrrr@{}}
+\toprule
+Batch & Date range & Mode & Source rows & Bronze total & Silver total & Violations total \\
+\midrule
+1 & 2010-01-01 .. 2015-12-31 & Initial CREATE & 119,079 & 119,079 & 119,079 &   363,011 \\
+2 & 2016-01-01 .. 2019-12-31 & Incremental    &  80,648 & 199,727 & 199,727 &   648,405 \\
+3 & 2020-01-01 .. 2022-12-31 & Incremental    &  47,927 & 247,654 & 247,654 &   792,994 \\
+4 & 2023-01-01 .. 2026-12-31 & Incremental    &  72,360 & 320,014 & 320,014 & 1,034,647 \\
+\textbf{3 (rerun)} & 2020-01-01 .. 2022-12-31 & \textbf{Idempotency test} & 47,927 & \textbf{320,014} & \textbf{320,014} & \textbf{1,034,647} \\
+\bottomrule
+\end{tabular}
+\caption{Incremental batch progression and idempotency verification (\cmd{results/03\_pipeline\_incremental/metrics.json}).}
+\end{table}
+
+\textbf{Idempotency evidence:} On the Batch 3 rerun, Bronze used \cmd{replaceWhere="\_batch\_id = 3"} and Silver's Delta \cmd{MERGE} reported \cmd{numTargetRowsInserted=0}, \cmd{numTargetRowsUpdated=0}, and \cmd{duplicate\_inspection\_ids\_in\_silver=0}. Every snapshot count before and after the rerun matched identically.
+
+\subsection{Query Optimization Experiments and Execution Plans}
+In \cmd{src/06\_optimization.py}, we benchmarked four optimization techniques (1 warmup + 3 timed runs each) and saved every \cmd{explain("formatted")} plan under \cmd{results/06\_optimization/plans/}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+Exp. & Technique & Before $\to$ After & Before (s) & After (s) & Speedup \\
+\midrule
+O1 & Partition pruning & Flat Parquet (96.7\,MiB) $\to$ Year-part.\ Parquet (6.5\,MiB) & 0.400 & 0.289 & \textbf{1.38$\times$} \\
+O2 & Caching           & 4-query workload uncached $\to$ cached (2.9\,MB RAM)          & 7.527 & 0.521 & \textbf{14.45$\times$} \\
+O3 & Broadcast join    & SortMergeJoin $\to$ BroadcastHashJoin (1.03M $\times$ 110)    & 1.878 & 1.708 & \textbf{1.10$\times$} \\
+O4 & Compaction        & 400 small files (145.8\,MiB) $\to$ 1 file via \cmd{OPTIMIZE}  & 7.701 & 0.703 & \textbf{10.95$\times$} \\
+\bottomrule
+\end{tabular}
+\caption{Query optimization benchmarks (median latency across 3 runs after warmup).}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{optimizations.png}
+  \caption{Before-vs.-after median latency across the four optimization experiments.}
+\end{figure}
+
+\textbf{Plan inspection (\cmd{explain("formatted")}):}
+\begin{itemize}
+  \item \textbf{O1 (Partition pruning):} In \cmd{O1\_flat.txt}, \cmd{Scan parquet} has no \cmd{PartitionFilters} and pushes \cmd{EqualTo(inspection\_year,2024)} to row-group statistics, reading \textbf{96.7\,MiB} (60,000 rows). In \cmd{O1\_partitioned.txt}, \cmd{PartitionFilters: [isnotnull(inspection\_year), (inspection\_year = 2024)]} skips 16 of 17 folders completely, reading only \textbf{6.5\,MiB} (19,228 rows --- \textbf{93.3\% less I/O}).
+  \item \textbf{O2 (Caching):} In \cmd{O2\_uncached.txt}, each of the 4 analytical queries re-scans \cmd{silver\_inspections} from Parquet on disk. After \cmd{base.cache()} (materialized in 2.17\,s into 2.9\,MB of JVM memory), \cmd{O2\_cached.txt} replaces the file scan with \cmd{InMemoryTableScan} over \cmd{InMemoryRelation}, cutting the 4-query workload from 7.527\,s to 0.521\,s (\textbf{14.45$\times$ speedup}).
+  \item \textbf{O3 (Broadcast join):} Joining 1,034,647 \cmd{silver\_violations} rows with the 110-row dimension table:
+\begin{lstlisting}[caption={O3 physical plans: SortMergeJoin vs.\ BroadcastHashJoin (results/06\_optimization/plans/)}]
+# O3_sortmerge.txt (autoBroadcastJoinThreshold = -1):
++- SortMergeJoin Inner (10)
+   :- Sort (4)  <- Exchange hashpartitioning(code_era, violation_number, 16) (3) <- Scan silver_violations (1)
+   +- Sort (9)  <- Exchange hashpartitioning(code_era, violation_number, 16) (8) <- Scan gold_violation_frequency (5)
+
+# O3_broadcast.txt (F.broadcast(dim)):
++- BroadcastHashJoin Inner BuildRight (7)
+   :- Filter (2) <- Scan silver_violations (1)             # NO shuffle, NO sort!
+   +- BroadcastExchange HashedRelationBroadcastMode (6) <- Scan gold_violation_frequency (3)
+\end{lstlisting}
+    Broadcasting eliminates both \cmd{Exchange hashpartitioning} shuffles and both \cmd{Sort} operators. On \cmd{local[4]} the wall-clock speedup is modest (1.10$\times$) because local shuffles avoid network I/O, whereas on a multi-node cluster eliminating the 1M-row shuffle yields much larger gains.
+  \item \textbf{O4 (Small-file compaction):} Fragmenting Silver into 400 small files incurs massive file-listing, footer-parsing, and task-scheduling overhead (7.701\,s). Running Delta \cmd{OPTIMIZE} compacted 400 files into 1 file (41.9\,s one-time cost), dropping query latency to 0.703\,s (\textbf{10.95$\times$ speedup}).
+\end{itemize}
+
+% ==============================================================================
+\section{Repository Layout and Reproducibility}
+The Git repository contains all source code (\cmd{src/}), configuration (\cmd{conf/pipeline.yaml}), Docker setup (\cmd{docker/}, \cmd{docker-compose.yml}), helper scripts (\cmd{scripts/}), run instructions (\cmd{README.md}), and full evidence logs/plans/metrics (\cmd{results/}). Raw CSV, Parquet, and Delta data directories are excluded via \cmd{.gitignore}.
+
+\end{document}

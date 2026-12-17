@@ -1,0 +1,19 @@
+{
+  "kpis": {
+    "K1_pass_rate": 0.7757,
+    "K2_fail_rate": 0.2243,
+    "K3_conditional_pass_share": 0.1723,
+    "K4_avg_violations_per_inspection": 3.7485,
+    "K5_avg_violations_failed": 6.2509,
+    "K6_reinspection_pass_rate": 0.9023,
+    "K7_canvass_fail_rate": 0.1974,
+    "K8_repeat_failure_rate": 0.4081,
+    "K9_high_risk_fail_rate": 0.2184
+  },
+  "charts": [
+    "fail_rate_breakdowns.png",
+    "outcomes_by_year.png",
+    "violations.png",
+    "zip_fail_map.png"
+  ]
+}

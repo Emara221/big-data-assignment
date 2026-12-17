@@ -1,0 +1,12 @@
+# data and generated tables are NOT committed (assignment rule)
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+*.parquet
+_delta_log/
+# python / build noise
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+report/build/

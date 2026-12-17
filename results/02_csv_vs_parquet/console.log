@@ -1,0 +1,143 @@
+# 02_csv_vs_parquet -- started 2026-12-17T18:44:34
+
+====================================================================================================
+== Storage size
+====================================================================================================
+{'csv_mb': 347.88, 'parquet_snappy_partitioned_mb': 105.36, 'parquet_files': 17, 'reduction_pct': 69.7}
+
+====================================================================================================
+== Q1_results_per_year -- Q1: number of inspections per year and result (full scan, 2 columns).
+====================================================================================================
+results identical on CSV and Parquet: True
+
+-- Q1_results_per_year result (Parquet)
++----+--------------------+-----+
+|year|results             |count|
++----+--------------------+-----+
+|2010|Business Not Located|10   |
+|2010|Fail                |4503 |
+|2010|Out of Business     |676  |
+|2010|Pass                |11454|
+|2010|Pass w/ Conditions  |1425 |
+|2011|Business Not Located|16   |
+|2011|Fail                |4355 |
+|2011|Out of Business     |1147 |
+|2011|Pass                |11713|
+|2011|Pass w/ Conditions  |1516 |
+|2012|Business Not Located|11   |
+|2012|Fail                |3642 |
+|2012|No Entry            |245  |
+|2012|Out of Business     |2592 |
+|2012|Pass                |10845|
+|2012|Pass w/ Conditions  |1531 |
+|2013|Business Not Located|4    |
+|2013|Fail                |3349 |
+|2013|No Entry            |708  |
+|2013|Out of Business     |3167 |
+|2013|Pass                |11964|
+|2013|Pass w/ Conditions  |1755 |
+|2014|Business Not Located|9    |
+|2014|Fail                |3719 |
+|2014|No Entry            |760  |
+|2014|Out of Business     |2150 |
+|2014|Pass                |12593|
+|2014|Pass w/ Conditions  |2309 |
+|2015|Business Not Located|4    |
+|2015|Fail                |3607 |
++----+--------------------+-----+
+only showing top 30 rows
+CSV     timing: {'first_run_s': 16.701, 'runs_s': [14.519, 15.097, 13.519], 'median_s': 14.519, 'min_s': 13.519, 'max_s': 15.097}
+CSV     scan metrics: [{'node': 'Scan csv', 'number of output rows': '320,014', 'number of files read': '1', 'metadata time': '0 ms', 'size of files read': '347.9 MiB'}]
+Parquet timing: {'first_run_s': 0.853, 'runs_s': [0.684, 0.655, 0.655], 'median_s': 0.655, 'min_s': 0.655, 'max_s': 0.684}
+Parquet scan metrics: [{'node': 'Scan parquet', 'number of files read': '17', 'scan time': 'total (min, med, max (stageId: taskId))\n3.1 s (80 ms, 221 ms, 228 ms (stage 82.0: task 153))', 'dynamic partition pruning time': '0 ms', 'metadata time': '0 ms', 'size of files read': '105.4 MiB', 'number of output rows': '320,014', 'number of partitions read': '17'}]
+[plan saved] plans/Q1_results_per_year_csv.txt
+[plan saved] plans/Q1_results_per_year_parquet.txt
+
+====================================================================================================
+== Q2_fail_rate_by_risk_2023 -- Q2: fail rate by risk category for 2023 (selective filter on year).
+====================================================================================================
+results identical on CSV and Parquet: True
+
+-- Q2_fail_rate_by_risk_2023 result (Parquet)
++---------------+-----------+-----+---------+
+|risk           |inspections|fails|fail_rate|
++---------------+-----------+-----+---------+
+|NULL           |4          |0    |0.0      |
+|All            |7          |0    |0.0      |
+|Risk 1 (High)  |14999      |3171 |0.2114   |
+|Risk 2 (Medium)|2421       |491  |0.2028   |
+|Risk 3 (Low)   |830        |173  |0.2084   |
++---------------+-----------+-----+---------+
+CSV     timing: {'first_run_s': 11.67, 'runs_s': [11.779, 12.167, 11.847], 'median_s': 11.847, 'min_s': 11.779, 'max_s': 12.167}
+CSV     scan metrics: [{'node': 'Scan csv', 'number of output rows': '320,014', 'number of files read': '1', 'metadata time': '0 ms', 'size of files read': '347.9 MiB'}]
+Parquet timing: {'first_run_s': 0.259, 'runs_s': [0.305, 0.245, 0.239], 'median_s': 0.245, 'min_s': 0.239, 'max_s': 0.305}
+Parquet scan metrics: [{'node': 'Scan parquet', 'number of files read': '1', 'scan time': 'total (min, med, max (stageId: taskId))\n52 ms (24 ms, 28 ms, 28 ms (stage 171.0: task 216))', 'dynamic partition pruning time': '0 ms', 'metadata time': '0 ms', 'size of files read': '6.4 MiB', 'number of output rows': '18,261', 'number of partitions read': '1'}]
+[plan saved] plans/Q2_fail_rate_by_risk_2023_csv.txt
+[plan saved] plans/Q2_fail_rate_by_risk_2023_parquet.txt
+
+====================================================================================================
+== Q3_avg_violations_by_facility -- Q3: top facility types by average number of violations (reads the wide violations text).
+====================================================================================================
+results identical on CSV and Parquet: True
+
+-- Q3_avg_violations_by_facility result (Parquet)
++-------------------------------+-----------+--------------+
+|facility_type                  |inspections|avg_violations|
++-------------------------------+-----------+--------------+
+|Long Term Care                 |2464       |3.811         |
+|Bakery                         |4597       |3.71          |
+|Grocery Store                  |38235      |3.456         |
+|Restaurant                     |217285     |3.44          |
+|School                         |19901      |2.749         |
+|Catering                       |1982       |2.633         |
+|Daycare Above and Under 2 Years|4191       |2.609         |
+|Hospital                       |1005       |2.575         |
+|Liquor                         |1392       |2.261         |
+|Children's Services Facility   |8061       |2.224         |
++-------------------------------+-----------+--------------+
+CSV     timing: {'first_run_s': 16.587, 'runs_s': [15.745, 15.274, 15.523], 'median_s': 15.523, 'min_s': 15.274, 'max_s': 15.745}
+CSV     scan metrics: [{'node': 'Scan csv', 'number of output rows': '320,014', 'number of files read': '1', 'metadata time': '0 ms', 'size of files read': '347.9 MiB'}]
+Parquet timing: {'first_run_s': 2.508, 'runs_s': [2.317, 2.272, 2.304], 'median_s': 2.304, 'min_s': 2.272, 'max_s': 2.317}
+Parquet scan metrics: [{'node': 'Scan parquet', 'number of files read': '17', 'scan time': 'total (min, med, max (stageId: taskId))\n9.8 s (265 ms, 682 ms, 878 ms (stage 215.0: task 350))', 'dynamic partition pruning time': '0 ms', 'metadata time': '0 ms', 'size of files read': '105.4 MiB', 'number of output rows': '320,014', 'number of partitions read': '17'}]
+[plan saved] plans/Q3_avg_violations_by_facility_csv.txt
+[plan saved] plans/Q3_avg_violations_by_facility_parquet.txt
+
+====================================================================================================
+== Q4_top_failing_zips_since_2020 -- Q4: zip codes with most failed inspections since 2020 (filter + agg + sort).
+====================================================================================================
+results identical on CSV and Parquet: True
+
+-- Q4_top_failing_zips_since_2020 result (Parquet)
++-----+-----+
+|zip  |count|
++-----+-----+
+|60614|891  |
+|60625|852  |
+|60647|834  |
+|60608|815  |
+|60639|758  |
+|60616|726  |
+|60657|726  |
+|60618|695  |
+|60617|694  |
+|60622|677  |
++-----+-----+
+CSV     timing: {'first_run_s': 11.651, 'runs_s': [12.111, 11.673, 11.974], 'median_s': 11.974, 'min_s': 11.673, 'max_s': 12.111}
+CSV     scan metrics: [{'node': 'Scan csv', 'number of output rows': '61,605', 'number of files read': '1', 'metadata time': '0 ms', 'size of files read': '347.9 MiB'}]
+Parquet timing: {'first_run_s': 0.379, 'runs_s': [0.283, 0.251, 0.248], 'median_s': 0.251, 'min_s': 0.248, 'max_s': 0.283}
+Parquet scan metrics: [{'node': 'Scan parquet', 'number of files read': '7', 'scan time': 'total (min, med, max (stageId: taskId))\n813 ms (51 ms, 92 ms, 118 ms (stage 254.0: task 450))', 'dynamic partition pruning time': '0 ms', 'metadata time': '0 ms', 'size of files read': '40.3 MiB', 'number of output rows': '120,287', 'number of partitions read': '7'}]
+[plan saved] plans/Q4_top_failing_zips_since_2020_csv.txt
+[plan saved] plans/Q4_top_failing_zips_since_2020_parquet.txt
+
+====================================================================================================
+== Summary
+====================================================================================================
++------------------------------+------------+----------------+---------+---------+
+|query                         |csv_median_s|parquet_median_s|speedup_x|identical|
++------------------------------+------------+----------------+---------+---------+
+|Q1_results_per_year           |14.519      |0.655           |22.17    |true     |
+|Q2_fail_rate_by_risk_2023     |11.847      |0.245           |48.36    |true     |
+|Q3_avg_violations_by_facility |15.523      |2.304           |6.74     |true     |
+|Q4_top_failing_zips_since_2020|11.974      |0.251           |47.71    |true     |
++------------------------------+------------+----------------+---------+---------+
+# 02_csv_vs_parquet -- finished 2026-12-17T18:50:21

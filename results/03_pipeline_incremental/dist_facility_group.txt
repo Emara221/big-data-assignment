@@ -1,0 +1,13 @@
++------------------+------+
+|facility_group    |count |
++------------------+------+
+|Restaurant        |220418|
+|Grocery / Store   |40571 |
+|School            |20454 |
+|Daycare / Children|16779 |
+|Other             |9590  |
+|Bakery            |4619  |
+|Health care       |4079  |
+|Mobile food       |2869  |
+|Tavern / Bar      |635   |
++------------------+------+

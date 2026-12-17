@@ -1,0 +1,47 @@
+# Central configuration for the Chicago Food Inspections lakehouse.
+# All paths are relative to the project root (/workspace inside the container).
+
+dataset:
+  name: City of Chicago - Food Inspections (4ijn-s7e5)
+  source_url: https://data.cityofchicago.org/api/v3/views/4ijn-s7e5/export.csv?accessType=DOWNLOAD
+  soda_url: https://data.cityofchicago.org/resource/4ijn-s7e5.csv
+  download_date: "2026-12-17"
+  scope: full dataset (all rows in the 4ijn-s7e5 dataset via parallel SODA CSV pages)
+
+paths:
+  raw_csv: data/raw/food_inspections_soda.csv
+  parquet: data/parquet/inspections            # partitioned by inspection_year (snappy)
+  parquet_flat: data/parquet/inspections_flat  # same data, no partitioning (for pruning test)
+  parquet_codecs: data/parquet_codecs          # one sub-folder per compression codec
+  delta: data/delta                            # bronze/silver/gold/... tables
+  results: results                             # logs, metrics, plans (committed)
+  figures: report/figures
+
+spark:
+  app_name: chicago-food-lakehouse
+  master: local[4]
+  driver_memory: 2g
+  shuffle_partitions: 16
+
+benchmark:
+  warmup_runs: 1
+  timed_runs: 3
+
+compression_codecs: [snappy, gzip, zstd, lz4, uncompressed]
+
+# Date-based batches for incremental processing (inclusive bounds).
+# Batch 1 is the initial load, the others are applied incrementally.
+batches:
+  - {id: 1, start: "2010-01-01", end: "2015-12-31"}
+  - {id: 2, start: "2016-01-01", end: "2019-12-31"}
+  - {id: 3, start: "2020-01-01", end: "2022-12-31"}
+  - {id: 4, start: "2023-01-01", end: "2026-12-31"}
+
+# Rerun this batch after all batches are loaded to prove idempotency.
+rerun_batch: 3
+
+# Chicago rough bounding box used by a data-quality warning rule.
+chicago_bbox: {lat_min: 41.60, lat_max: 42.10, lon_min: -87.95, lon_max: -87.50}
+
+# Food code changed on 2018-07-01 (violation numbering 1-45/70 -> 1-63).
+violation_code_change_date: "2018-07-01"

@@ -1,0 +1,36 @@
+== Physical Plan ==
+AdaptiveSparkPlan (5)
++- HashAggregate (4)
+   +- Exchange (3)
+      +- HashAggregate (2)
+         +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [2]: [facility_group#48106, violation_count#48129]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/opt_small_files]
+ReadSchema: struct<facility_group:string,violation_count:int>
+
+(2) HashAggregate
+Input [2]: [facility_group#48106, violation_count#48129]
+Keys [1]: [facility_group#48106]
+Functions [2]: [partial_avg(violation_count#48129), partial_count(1)]
+Aggregate Attributes [3]: [sum#48320, count#48321L, count#48322L]
+Results [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]
+
+(3) Exchange
+Input [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]
+Arguments: hashpartitioning(facility_group#48106, 16), ENSURE_REQUIREMENTS, [plan_id=5800]
+
+(4) HashAggregate
+Input [4]: [facility_group#48106, sum#48323, count#48324L, count#48325L]
+Keys [1]: [facility_group#48106]
+Functions [2]: [avg(violation_count#48129), count(1)]
+Aggregate Attributes [2]: [avg(violation_count#48129)#48206, count(1)#48207L]
+Results [3]: [facility_group#48106, avg(violation_count#48129)#48206 AS avg(violation_count)#48208, count(1)#48207L AS count(1)#48209L]
+
+(5) AdaptiveSparkPlan
+Output [3]: [facility_group#48106, avg(violation_count)#48208, count(1)#48209L]
+Arguments: isFinalPlan=false
+

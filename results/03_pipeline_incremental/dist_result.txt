@@ -1,0 +1,11 @@
++--------------------+------+
+|result              |count |
++--------------------+------+
+|Pass                |165705|
+|Fail                |61605 |
+|Pass with Conditions|47321 |
+|Out of Business     |26123 |
+|No Entry            |14468 |
+|Not Ready           |4696  |
+|Business Not Located|96    |
++--------------------+------+

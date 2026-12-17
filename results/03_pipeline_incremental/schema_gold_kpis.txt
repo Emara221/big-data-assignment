@@ -1,0 +1,5 @@
+root
+ |-- kpi: string (nullable = true)
+ |-- definition: string (nullable = true)
+ |-- value: double (nullable = true)
+ |-- computed_at: timestamp (nullable = true)

@@ -1,0 +1,83 @@
+== Physical Plan ==
+AdaptiveSparkPlan (13)
++- TakeOrderedAndProject (12)
+   +- HashAggregate (11)
+      +- Exchange (10)
+         +- HashAggregate (9)
+            +- Project (8)
+               +- BroadcastHashJoin Inner BuildRight (7)
+                  :- Filter (2)
+                  :  +- Scan parquet  (1)
+                  +- BroadcastExchange (6)
+                     +- Project (5)
+                        +- Filter (4)
+                           +- Scan parquet  (3)
+
+
+(1) Scan parquet 
+Output [3]: [is_fail#7132, violation_number#7136, code_era#7133]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_violations]
+PartitionFilters: [isnotnull(code_era#7133)]
+PushedFilters: [IsNotNull(violation_number)]
+ReadSchema: struct<is_fail:int,violation_number:int>
+
+(2) Filter
+Input [3]: [is_fail#7132, violation_number#7136, code_era#7133]
+Condition : isnotnull(violation_number#7136)
+
+(3) Scan parquet 
+Output [3]: [code_era#7187, violation_number#7188, violation_desc#7189]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/gold_violation_frequency]
+PushedFilters: [IsNotNull(code_era), IsNotNull(violation_number)]
+ReadSchema: struct<code_era:string,violation_number:int,violation_desc:string>
+
+(4) Filter
+Input [3]: [code_era#7187, violation_number#7188, violation_desc#7189]
+Condition : (isnotnull(code_era#7187) AND isnotnull(violation_number#7188))
+
+(5) Project
+Output [3]: [code_era#7187, violation_number#7188, violation_desc#7189 AS canonical_desc#7207]
+Input [3]: [code_era#7187, violation_number#7188, violation_desc#7189]
+
+(6) BroadcastExchange
+Input [3]: [code_era#7187, violation_number#7188, canonical_desc#7207]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true], input[1, int, true]),false), [plan_id=5261]
+
+(7) BroadcastHashJoin
+Left keys [2]: [code_era#7133, violation_number#7136]
+Right keys [2]: [code_era#7187, violation_number#7188]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [2]: [is_fail#7132, canonical_desc#7207]
+Input [6]: [is_fail#7132, violation_number#7136, code_era#7133, code_era#7187, violation_number#7188, canonical_desc#7207]
+
+(9) HashAggregate
+Input [2]: [is_fail#7132, canonical_desc#7207]
+Keys [1]: [canonical_desc#7207]
+Functions [2]: [partial_count(1), partial_avg(is_fail#7132)]
+Aggregate Attributes [3]: [count#9660L, sum#9661, count#9662L]
+Results [4]: [canonical_desc#7207, count#9663L, sum#9664, count#9665L]
+
+(10) Exchange
+Input [4]: [canonical_desc#7207, count#9663L, sum#9664, count#9665L]
+Arguments: hashpartitioning(canonical_desc#7207, 16), ENSURE_REQUIREMENTS, [plan_id=5266]
+
+(11) HashAggregate
+Input [4]: [canonical_desc#7207, count#9663L, sum#9664, count#9665L]
+Keys [1]: [canonical_desc#7207]
+Functions [2]: [count(1), avg(is_fail#7132)]
+Aggregate Attributes [2]: [count(1)#9498L, avg(is_fail#7132)#9500]
+Results [3]: [canonical_desc#7207, count(1)#9498L AS n#9499L, avg(is_fail#7132)#9500 AS fail_rate#9501]
+
+(12) TakeOrderedAndProject
+Input [3]: [canonical_desc#7207, n#9499L, fail_rate#9501]
+Arguments: 10, [n#9499L DESC NULLS LAST], [canonical_desc#7207, n#9499L, fail_rate#9501]
+
+(13) AdaptiveSparkPlan
+Output [3]: [canonical_desc#7207, n#9499L, fail_rate#9501]
+Arguments: isFinalPlan=false
+

@@ -1,0 +1,125 @@
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- == Final Plan ==
+   * Sort (13)
+   +- AQEShuffleRead (12)
+      +- ShuffleQueryStage (11), Statistics(sizeInBytes=256.0 B, rowCount=5)
+         +- Exchange (10)
+            +- * Project (9)
+               +- * HashAggregate (8)
+                  +- AQEShuffleRead (7)
+                     +- ShuffleQueryStage (6), Statistics(sizeInBytes=216.0 B, rowCount=5)
+                        +- Exchange (5)
+                           +- * HashAggregate (4)
+                              +- * Project (3)
+                                 +- * ColumnarToRow (2)
+                                    +- Scan parquet  (1)
++- == Initial Plan ==
+   Sort (20)
+   +- Exchange (19)
+      +- Project (18)
+         +- HashAggregate (17)
+            +- Exchange (16)
+               +- HashAggregate (15)
+                  +- Project (14)
+                     +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [risk#59, results#66, inspection_year#71]
+Batched: true
+Location: InMemoryFileIndex [file:/workspace/data/parquet/inspections]
+PartitionFilters: [isnotnull(inspection_year#71), (inspection_year#71 = 2023)]
+ReadSchema: struct<risk:string,results:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [risk#59, results#66, inspection_year#71]
+
+(3) Project [codegen id : 1]
+Output [2]: [risk#59, results#66]
+Input [3]: [risk#59, results#66, inspection_year#71]
+
+(4) HashAggregate [codegen id : 1]
+Input [2]: [risk#59, results#66]
+Keys [1]: [risk#59]
+Functions [2]: [partial_count(1), partial_sum(cast((results#66 = Fail) as int))]
+Aggregate Attributes [2]: [count#457L, sum#458L]
+Results [3]: [risk#59, count#459L, sum#460L]
+
+(5) Exchange
+Input [3]: [risk#59, count#459L, sum#460L]
+Arguments: hashpartitioning(risk#59, 16), ENSURE_REQUIREMENTS, [plan_id=1158]
+
+(6) ShuffleQueryStage
+Output [3]: [risk#59, count#459L, sum#460L]
+Arguments: 0
+
+(7) AQEShuffleRead
+Input [3]: [risk#59, count#459L, sum#460L]
+Arguments: coalesced
+
+(8) HashAggregate [codegen id : 2]
+Input [3]: [risk#59, count#459L, sum#460L]
+Keys [1]: [risk#59]
+Functions [2]: [count(1), sum(cast((results#66 = Fail) as int))]
+Aggregate Attributes [2]: [count(1)#434L, sum(cast((results#66 = Fail) as int))#436L]
+Results [3]: [risk#59, count(1)#434L AS inspections#435L, sum(cast((results#66 = Fail) as int))#436L AS fails#437L]
+
+(9) Project [codegen id : 2]
+Output [4]: [risk#59, inspections#435L, fails#437L, round((cast(fails#437L as double) / cast(inspections#435L as double)), 4) AS fail_rate#441]
+Input [3]: [risk#59, inspections#435L, fails#437L]
+
+(10) Exchange
+Input [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: rangepartitioning(risk#59 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=1196]
+
+(11) ShuffleQueryStage
+Output [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: 1
+
+(12) AQEShuffleRead
+Input [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: coalesced
+
+(13) Sort [codegen id : 3]
+Input [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: [risk#59 ASC NULLS FIRST], true, 0
+
+(14) Project
+Output [2]: [risk#59, results#66]
+Input [3]: [risk#59, results#66, inspection_year#71]
+
+(15) HashAggregate
+Input [2]: [risk#59, results#66]
+Keys [1]: [risk#59]
+Functions [2]: [partial_count(1), partial_sum(cast((results#66 = Fail) as int))]
+Aggregate Attributes [2]: [count#457L, sum#458L]
+Results [3]: [risk#59, count#459L, sum#460L]
+
+(16) Exchange
+Input [3]: [risk#59, count#459L, sum#460L]
+Arguments: hashpartitioning(risk#59, 16), ENSURE_REQUIREMENTS, [plan_id=1130]
+
+(17) HashAggregate
+Input [3]: [risk#59, count#459L, sum#460L]
+Keys [1]: [risk#59]
+Functions [2]: [count(1), sum(cast((results#66 = Fail) as int))]
+Aggregate Attributes [2]: [count(1)#434L, sum(cast((results#66 = Fail) as int))#436L]
+Results [3]: [risk#59, count(1)#434L AS inspections#435L, sum(cast((results#66 = Fail) as int))#436L AS fails#437L]
+
+(18) Project
+Output [4]: [risk#59, inspections#435L, fails#437L, round((cast(fails#437L as double) / cast(inspections#435L as double)), 4) AS fail_rate#441]
+Input [3]: [risk#59, inspections#435L, fails#437L]
+
+(19) Exchange
+Input [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: rangepartitioning(risk#59 ASC NULLS FIRST, 16), ENSURE_REQUIREMENTS, [plan_id=1134]
+
+(20) Sort
+Input [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: [risk#59 ASC NULLS FIRST], true, 0
+
+(21) AdaptiveSparkPlan
+Output [4]: [risk#59, inspections#435L, fails#437L, fail_rate#441]
+Arguments: isFinalPlan=true
+

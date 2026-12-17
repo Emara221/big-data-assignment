@@ -1,0 +1,8 @@
+root
+ |-- run_ts: timestamp (nullable = true)
+ |-- batch_id: integer (nullable = true)
+ |-- rule: string (nullable = true)
+ |-- severity: string (nullable = true)
+ |-- failed_rows: long (nullable = true)
+ |-- checked_rows: long (nullable = true)
+ |-- failed_pct: double (nullable = true)

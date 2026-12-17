@@ -1,0 +1,14 @@
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+
+|violation_number|violation                                                             |inspections_with_violation|share_of_inspections|fail_rate_when_present|
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+
+|34              |FLOORS: CONSTRUCTED PER CODE, CLEANED, GOOD REPAIR, COVING INSTALLED, |70538                     |0.4665              |0.2746                |
+|35              |WALLS, CEILINGS, ATTACHED EQUIPMENT CONSTRUCTED PER CODE: GOOD REPAIR,|63479                     |0.4198              |0.2876                |
+|33              |FOOD AND NON-FOOD CONTACT EQUIPMENT UTENSILS CLEAN, FREE OF ABRASIVE D|61851                     |0.409               |0.2659                |
+|32              |FOOD AND NON-FOOD CONTACT SURFACES PROPERLY DESIGNED, CONSTRUCTED AND |52916                     |0.3499              |0.2838                |
+|38              |VENTILATION: ROOMS AND EQUIPMENT VENTED AS REQUIRED: PLUMBING: INSTALL|52831                     |0.3494              |0.2939                |
+|41              |PREMISES MAINTAINED FREE OF LITTER, UNNECESSARY ARTICLES, CLEANING EQU|32974                     |0.2181              |0.3235                |
+|36              |LIGHTING: REQUIRED MINIMUM FOOT-CANDLES OF LIGHT PROVIDED, FIXTURES SH|25461                     |0.1684              |0.3038                |
+|18              |NO EVIDENCE OF RODENT OR INSECT OUTER OPENINGS PROTECTED/RODENT PROOFE|16836                     |0.1113              |0.976                 |
+|30              |FOOD IN ORIGINAL CONTAINER, PROPERLY LABELED: CUSTOMER ADVISORY POSTED|16183                     |0.107               |0.2605                |
+|40              |REFRIGERATION AND METAL STEM THERMOMETERS PROVIDED AND CONSPICUOUS    |14908                     |0.0986              |0.3104                |
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+

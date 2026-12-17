@@ -1,0 +1,11 @@
+inspection_category,is_reinspection,inspections,fail_rate,avg_violations
+Complaint,False,28734,0.3524,5.507
+License,False,38231,0.3433,2.883
+Suspected Food Poisoning,False,1014,0.2613,5.241
+Other,False,1934,0.2306,2.408
+Canvass,False,133533,0.2263,4.268
+Consultation,False,663,0.1704,2.478
+Short Form / Fire,False,9558,0.1409,2.768
+Complaint,True,12661,0.1153,3.029
+License,True,12841,0.1079,1.512
+Canvass,True,35181,0.0877,2.683

@@ -1,0 +1,106 @@
+== Physical Plan ==
+AdaptiveSparkPlan (17)
++- == Final Plan ==
+   TakeOrderedAndProject (10)
+   +- * HashAggregate (9)
+      +- AQEShuffleRead (8)
+         +- ShuffleQueryStage (7), Statistics(sizeInBytes=13.1 KiB, rowCount=419)
+            +- Exchange (6)
+               +- * HashAggregate (5)
+                  +- * Project (4)
+                     +- * Filter (3)
+                        +- * ColumnarToRow (2)
+                           +- Scan parquet  (1)
++- == Initial Plan ==
+   TakeOrderedAndProject (16)
+   +- HashAggregate (15)
+      +- Exchange (14)
+         +- HashAggregate (13)
+            +- Project (12)
+               +- Filter (11)
+                  +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [zip#63, results#66, inspection_year#71]
+Batched: true
+Location: InMemoryFileIndex [file:/workspace/data/parquet/inspections]
+PartitionFilters: [isnotnull(inspection_year#71), (inspection_year#71 >= 2020)]
+PushedFilters: [IsNotNull(results), EqualTo(results,Fail)]
+ReadSchema: struct<zip:string,results:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [zip#63, results#66, inspection_year#71]
+
+(3) Filter [codegen id : 1]
+Input [3]: [zip#63, results#66, inspection_year#71]
+Condition : (isnotnull(results#66) AND (results#66 = Fail))
+
+(4) Project [codegen id : 1]
+Output [1]: [zip#63]
+Input [3]: [zip#63, results#66, inspection_year#71]
+
+(5) HashAggregate [codegen id : 1]
+Input [1]: [zip#63]
+Keys [1]: [zip#63]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1463L]
+Results [2]: [zip#63, count#1464L]
+
+(6) Exchange
+Input [2]: [zip#63, count#1464L]
+Arguments: hashpartitioning(zip#63, 16), ENSURE_REQUIREMENTS, [plan_id=3276]
+
+(7) ShuffleQueryStage
+Output [2]: [zip#63, count#1464L]
+Arguments: 0
+
+(8) AQEShuffleRead
+Input [2]: [zip#63, count#1464L]
+Arguments: coalesced
+
+(9) HashAggregate [codegen id : 2]
+Input [2]: [zip#63, count#1464L]
+Keys [1]: [zip#63]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1454L]
+Results [2]: [zip#63, count(1)#1454L AS count#1455L]
+
+(10) TakeOrderedAndProject
+Input [2]: [zip#63, count#1455L]
+Arguments: 10, [count#1455L DESC NULLS LAST], [zip#63, count#1455L]
+
+(11) Filter
+Input [3]: [zip#63, results#66, inspection_year#71]
+Condition : (isnotnull(results#66) AND (results#66 = Fail))
+
+(12) Project
+Output [1]: [zip#63]
+Input [3]: [zip#63, results#66, inspection_year#71]
+
+(13) HashAggregate
+Input [1]: [zip#63]
+Keys [1]: [zip#63]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1463L]
+Results [2]: [zip#63, count#1464L]
+
+(14) Exchange
+Input [2]: [zip#63, count#1464L]
+Arguments: hashpartitioning(zip#63, 16), ENSURE_REQUIREMENTS, [plan_id=3253]
+
+(15) HashAggregate
+Input [2]: [zip#63, count#1464L]
+Keys [1]: [zip#63]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#1454L]
+Results [2]: [zip#63, count(1)#1454L AS count#1455L]
+
+(16) TakeOrderedAndProject
+Input [2]: [zip#63, count#1455L]
+Arguments: 10, [count#1455L DESC NULLS LAST], [zip#63, count#1455L]
+
+(17) AdaptiveSparkPlan
+Output [2]: [zip#63, count#1455L]
+Arguments: isFinalPlan=true
+

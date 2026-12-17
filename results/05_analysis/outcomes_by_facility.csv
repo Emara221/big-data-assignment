@@ -1,0 +1,10 @@
+facility_group,inspections,fail,fail_rate,pwc_rate,avg_violations
+Restaurant,189105,41011,0.2169,0.1901,3.977
+Grocery / Store,35011,9280,0.2651,0.1639,3.921
+School,19810,4417,0.223,0.0939,2.819
+Daycare / Children,15299,3026,0.1978,0.1098,2.524
+Other,4481,1252,0.2794,0.1138,2.299
+Bakery,3971,976,0.2458,0.1604,4.279
+Health care,3865,765,0.1979,0.1622,3.293
+Mobile food,2575,695,0.2699,0.0955,1.484
+Tavern / Bar,514,183,0.356,0.1401,3.409

@@ -1,0 +1,14 @@
+services:
+  spark:
+    build:
+      context: ./docker
+    image: food-lakehouse-spark:3.5.3
+    container_name: food-lakehouse
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    ports:
+      - "4040:4040"   # Spark UI while a job is running
+    environment:
+      - SPARK_DRIVER_MEMORY=2g
+    command: ["sleep", "infinity"]

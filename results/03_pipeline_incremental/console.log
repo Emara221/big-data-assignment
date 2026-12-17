@@ -1,0 +1,466 @@
+# 03_pipeline_incremental -- started 2026-12-17T18:58:46
+
+====================================================================================================
+== Batch definition
+====================================================================================================
+batch 1: 2010-01-01 .. 2015-12-31  rows=119,079
+batch 2: 2016-01-01 .. 2019-12-31  rows=80,648
+batch 3: 2020-01-01 .. 2022-12-31  rows=47,927
+batch 4: 2023-01-01 .. 2026-12-31  rows=72,360
+rows not covered by any batch (null/out-of-range dates): 0
+
+====================================================================================================
+== Batch 1 -- initial load
+====================================================================================================
+[bronze] batch 1 2010-01-01..2015-12-31: CREATE (initial load); source rows=119,079; bronze total=119,079
+[silver] constraints added: valid_inspection_date, valid_result, inspection_id_not_null
+[silver] batch 1: {'batch': 1, 'bronze_rows': 119079, 'exact_duplicates': 0, 'quarantined': 0, 'duplicate_ids_removed': 0, 'silver_operation': 'CREATE', 'silver_op_metrics': {'version': 3, 'operation': 'ADD CONSTRAINT'}, 'silver_total': 119079, 'violations_total': 363011}
+[gold] rebuilt: {'gold_outcomes_monthly': 72, 'gold_outcomes_by_risk': 5, 'gold_outcomes_by_facility': 9, 'gold_outcomes_by_inspection_type': 13, 'gold_outcomes_by_zip': 94, 'gold_violation_frequency': 46, 'gold_establishments': 24883, 'gold_kpis': 9}
+snapshot after batch 1: {'bronze': 119079, 'silver': 119079, 'silver_distinct_ids': 119079, 'silver_violations': 363011, 'quarantine': 0}  (117.1s)
+
+====================================================================================================
+== Batch 2 -- incremental
+====================================================================================================
+[bronze] batch 2 2016-01-01..2019-12-31: APPEND; source rows=80,648; bronze total=199,727
+[silver] batch 2: {'batch': 2, 'bronze_rows': 80648, 'exact_duplicates': 0, 'quarantined': 0, 'duplicate_ids_removed': 0, 'silver_operation': 'MERGE', 'silver_op_metrics': {'version': 4, 'operation': 'MERGE', 'numOutputRows': '80648', 'numTargetBytesAdded': '35455170', 'numTargetRowsInserted': '80648', 'numTargetFilesAdded': '4', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '0', 'numTargetRowsMatchedUpdated': '0', 'executionTimeMs': '15387', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '0', 'rewriteTimeMs': '4680', 'numTargetRowsUpdated': '0', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '1498', 'numSourceRows': '80648', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '0'}, 'silver_total': 199727, 'violations_total': 648405}
+[gold] rebuilt: {'gold_outcomes_monthly': 120, 'gold_outcomes_by_risk': 5, 'gold_outcomes_by_facility': 9, 'gold_outcomes_by_inspection_type': 14, 'gold_outcomes_by_zip': 110, 'gold_violation_frequency': 109, 'gold_establishments': 32653, 'gold_kpis': 9}
+snapshot after batch 2: {'bronze': 199727, 'silver': 199727, 'silver_distinct_ids': 199727, 'silver_violations': 648405, 'quarantine': 0}  (91.2s)
+
+====================================================================================================
+== Batch 3 -- incremental
+====================================================================================================
+[bronze] batch 3 2020-01-01..2022-12-31: APPEND; source rows=47,927; bronze total=247,654
+[silver] batch 3: {'batch': 3, 'bronze_rows': 47927, 'exact_duplicates': 0, 'quarantined': 0, 'duplicate_ids_removed': 0, 'silver_operation': 'MERGE', 'silver_op_metrics': {'version': 5, 'operation': 'MERGE', 'numOutputRows': '47927', 'numTargetBytesAdded': '19517742', 'numTargetRowsInserted': '47927', 'numTargetFilesAdded': '3', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '0', 'numTargetRowsMatchedUpdated': '0', 'executionTimeMs': '10080', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '0', 'rewriteTimeMs': '2468', 'numTargetRowsUpdated': '0', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '1551', 'numSourceRows': '47927', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '0'}, 'silver_total': 247654, 'violations_total': 812532}
+[gold] rebuilt: {'gold_outcomes_monthly': 156, 'gold_outcomes_by_risk': 5, 'gold_outcomes_by_facility': 9, 'gold_outcomes_by_inspection_type': 14, 'gold_outcomes_by_zip': 115, 'gold_violation_frequency': 110, 'gold_establishments': 37356, 'gold_kpis': 9}
+snapshot after batch 3: {'bronze': 247654, 'silver': 247654, 'silver_distinct_ids': 247654, 'silver_violations': 812532, 'quarantine': 0}  (79.0s)
+
+====================================================================================================
+== Batch 4 -- incremental
+====================================================================================================
+[bronze] batch 4 2023-01-01..2026-12-31: APPEND; source rows=72,360; bronze total=320,014
+[silver] batch 4: {'batch': 4, 'bronze_rows': 72360, 'exact_duplicates': 0, 'quarantined': 0, 'duplicate_ids_removed': 0, 'silver_operation': 'MERGE', 'silver_op_metrics': {'version': 6, 'operation': 'MERGE', 'numOutputRows': '72360', 'numTargetBytesAdded': '29032382', 'numTargetRowsInserted': '72360', 'numTargetFilesAdded': '4', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '0', 'numTargetRowsMatchedUpdated': '0', 'executionTimeMs': '12202', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '0', 'rewriteTimeMs': '3750', 'numTargetRowsUpdated': '0', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '1400', 'numSourceRows': '72360', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '0'}, 'silver_total': 320014, 'violations_total': 1034647}
+[gold] rebuilt: {'gold_outcomes_monthly': 204, 'gold_outcomes_by_risk': 5, 'gold_outcomes_by_facility': 9, 'gold_outcomes_by_inspection_type': 14, 'gold_outcomes_by_zip': 138, 'gold_violation_frequency': 110, 'gold_establishments': 44152, 'gold_kpis': 9}
+snapshot after batch 4: {'bronze': 320014, 'silver': 320014, 'silver_distinct_ids': 320014, 'silver_violations': 1034647, 'quarantine': 0}  (86.6s)
+
+====================================================================================================
+== Batch 3 -- RERUN (idempotency test)
+====================================================================================================
+[bronze] batch 3 2020-01-01..2022-12-31: REPLACE batch (rerun, replaceWhere); source rows=47,927; bronze total=320,014
+[silver] batch 3: {'batch': 3, 'bronze_rows': 47927, 'exact_duplicates': 0, 'quarantined': 0, 'duplicate_ids_removed': 0, 'silver_operation': 'MERGE', 'silver_op_metrics': {'version': 7, 'operation': 'MERGE', 'numOutputRows': '47927', 'numTargetBytesAdded': '19542439', 'numTargetRowsInserted': '0', 'numTargetFilesAdded': '3', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '3', 'numTargetRowsMatchedUpdated': '0', 'executionTimeMs': '11107', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '47927', 'rewriteTimeMs': '3633', 'numTargetRowsUpdated': '0', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '1547', 'numSourceRows': '47927', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '19517742'}, 'silver_total': 320014, 'violations_total': 1034647}
+[gold] rebuilt: {'gold_outcomes_monthly': 204, 'gold_outcomes_by_risk': 5, 'gold_outcomes_by_facility': 9, 'gold_outcomes_by_inspection_type': 14, 'gold_outcomes_by_zip': 138, 'gold_violation_frequency': 110, 'gold_establishments': 44152, 'gold_kpis': 9}
+snapshot after batch 3: {'bronze': 320014, 'silver': 320014, 'silver_distinct_ids': 320014, 'silver_violations': 1034647, 'quarantine': 0}  (85.6s)
+
+====================================================================================================
+== Idempotency check
+====================================================================================================
+{'before': {'bronze': 320014, 'silver': 320014, 'silver_distinct_ids': 320014, 'silver_violations': 1034647, 'quarantine': 0}, 'after': {'bronze': 320014, 'silver': 320014, 'silver_distinct_ids': 320014, 'silver_violations': 1034647, 'quarantine': 0}, 'unchanged': True, 'duplicate_inspection_ids_in_silver': 0, 'rerun_silver_merge_metrics': {'version': 7, 'operation': 'MERGE', 'numOutputRows': '47927', 'numTargetBytesAdded': '19542439', 'numTargetRowsInserted': '0', 'numTargetFilesAdded': '3', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '3', 'numTargetRowsMatchedUpdated': '0', 'executionTimeMs': '11107', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '47927', 'rewriteTimeMs': '3633', 'numTargetRowsUpdated': '0', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '1547', 'numSourceRows': '47927', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '19517742'}}
+
+====================================================================================================
+== Table schemas
+====================================================================================================
+-- bronze_inspections
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- results: string (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- location: string (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- _batch_id: integer (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _source: string (nullable = true)
+
+-- silver_inspections
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- risk_rank: integer (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- inspection_month: integer (nullable = true)
+ |-- inspection_dow: string (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- inspection_category: string (nullable = true)
+ |-- is_reinspection: boolean (nullable = true)
+ |-- results: string (nullable = true)
+ |-- result: string (nullable = true)
+ |-- is_conclusive: boolean (nullable = true)
+ |-- is_fail: integer (nullable = true)
+ |-- is_pass_any: integer (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- violation_count: integer (nullable = true)
+ |-- violation_codes: array (nullable = true)
+ |    |-- element: integer (containsNull = true)
+ |-- code_era: string (nullable = true)
+ |-- dq_failed_rules: array (nullable = true)
+ |    |-- element: string (containsNull = true)
+ |-- _batch_id: integer (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _row_hash: string (nullable = true)
+
+-- silver_violations
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- result: string (nullable = true)
+ |-- is_fail: integer (nullable = true)
+ |-- code_era: string (nullable = true)
+ |-- _batch_id: integer (nullable = true)
+ |-- violation_pos: integer (nullable = true)
+ |-- violation_number: integer (nullable = true)
+ |-- violation_desc: string (nullable = true)
+ |-- comments: string (nullable = true)
+
+-- silver_quarantine
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- license_no: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- aka_name: string (nullable = true)
+ |-- facility_type: string (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- risk_rank: integer (nullable = true)
+ |-- address: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- state: string (nullable = true)
+ |-- zip: string (nullable = true)
+ |-- latitude: double (nullable = true)
+ |-- longitude: double (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- inspection_month: integer (nullable = true)
+ |-- inspection_dow: string (nullable = true)
+ |-- inspection_type: string (nullable = true)
+ |-- inspection_category: string (nullable = true)
+ |-- is_reinspection: boolean (nullable = true)
+ |-- results: string (nullable = true)
+ |-- result: string (nullable = true)
+ |-- is_conclusive: boolean (nullable = true)
+ |-- is_fail: integer (nullable = true)
+ |-- is_pass_any: integer (nullable = true)
+ |-- violations: string (nullable = true)
+ |-- violation_count: integer (nullable = true)
+ |-- violation_codes: array (nullable = true)
+ |    |-- element: integer (containsNull = true)
+ |-- code_era: string (nullable = true)
+ |-- dq_failed_rules: array (nullable = true)
+ |    |-- element: string (containsNull = true)
+ |-- _batch_id: integer (nullable = true)
+ |-- _ingested_at: timestamp (nullable = true)
+ |-- _row_hash: string (nullable = true)
+ |-- _quarantined_at: timestamp (nullable = true)
+
+-- dq_results
+root
+ |-- run_ts: timestamp (nullable = true)
+ |-- batch_id: integer (nullable = true)
+ |-- rule: string (nullable = true)
+ |-- severity: string (nullable = true)
+ |-- failed_rows: long (nullable = true)
+ |-- checked_rows: long (nullable = true)
+ |-- failed_pct: double (nullable = true)
+
+-- gold_kpis
+root
+ |-- kpi: string (nullable = true)
+ |-- definition: string (nullable = true)
+ |-- value: double (nullable = true)
+ |-- computed_at: timestamp (nullable = true)
+
+
+-- silver sample
++-------------+----------------------------------------+------------------+----------+---------------+-------------------+--------------------+---------------+-------------------+
+|inspection_id|                                dba_name|    facility_group|risk_level|inspection_date|inspection_category|              result|violation_count|    violation_codes|
++-------------+----------------------------------------+------------------+----------+---------------+-------------------+--------------------+---------------+-------------------+
+|      2648250|                               TACO BELL|             Other|    Medium|     2026-12-16|            License|           Not Ready|              0|                 []|
+|      2648220|              LADYBUG & FRIEND'S DAYCARE|Daycare / Children|      High|     2026-12-16|            License|                Pass|              0|                 []|
+|      2648236|                        MOLLY'S CUPCAKES|        Restaurant|    Medium|     2026-12-16|            License|Pass with Conditions|              5|[3, 10, 38, 51, 55]|
+|      2648251|                                    OCCO|             Other|      High|     2026-12-16|            License|           Not Ready|              0|                 []|
+|      2648221|                          EXPERIENCE 868|        Restaurant|      High|     2026-12-16|            License|                Pass|              0|                 []|
+|      2648133|                 LITTLE LEARNERS ACADEMY|Daycare / Children|      High|     2026-12-15|            License|                Pass|              0|                 []|
+|      2648164|                   MCDONALD'S RESTAURANT|        Restaurant|    Medium|     2026-12-15|          Complaint|                Pass|              0|                 []|
+|      2648206|TUK TUK THAI ISAN STREET FOOD WICKER ...|        Restaurant|      High|     2026-12-15|          Complaint|                Pass|              4|   [47, 49, 55, 56]|
++-------------+----------------------------------------+------------------+----------+---------------+-------------------+--------------------+---------------+-------------------+
+only showing top 8 rows
+
+-- parsed violations sample
++-------------+-------------+----------------+---------------------------------------------+---------------------------------------------+
+|inspection_id|violation_pos|violation_number|                               violation_desc|                                     comments|
++-------------+-------------+----------------+---------------------------------------------+---------------------------------------------+
+|      2648236|            0|               3|MANAGEMENT, FOOD EMPLOYEE AND CONDITIONAL ...|OBSERVED NO SIGNED EMPLOYEES HEALTH POLICI...|
+|      2648236|            1|              10|ADEQUATE HANDWASHING SINKS PROPERLY SUPPLI...|OBSERVED NO HAND WASHING SIGNAGE AT HAND S...|
+|      2648236|            2|              38|      INSECTS, RODENTS, & ANIMALS NOT PRESENT|OBSERVED A GAP ALONG BOTTOM OF REAR DOOR M...|
+|      2648236|            3|              51|  PLUMBING INSTALLED; PROPER BACKFLOW DEVICES|OBSERVED NO SERVICE SINK/DUMP SINK TO DISC...|
+|      2648236|            4|              55|PHYSICAL FACILITIES INSTALLED, MAINTAINED ...|OBSERVED A GAP IN BETWEEN CONCRETE WALL BA...|
+|      2648211|            0|              47|FOOD & NON-FOOD CONTACT SURFACES CLEANABLE...|OBSERVED RUSTY FOOD STORAGE SHELVING IN RE...|
+|      2648211|            1|              55|PHYSICAL FACILITIES INSTALLED, MAINTAINED ...|OBSERVED DUST BUILD UP ON CEILING VENTILAT...|
+|      2648211|            2|              56|ADEQUATE VENTILATION & LIGHTING; DESIGNATE...|OBSERVED EMPLOYEE'S BELONGINGS STORED NEAR...|
++-------------+-------------+----------------+---------------------------------------------+---------------------------------------------+
+only showing top 8 rows
+
+====================================================================================================
+== Data quality results
+====================================================================================================
+
+-- DQ summary over all batches (latest run of each batch)
++----------------------------+--------+-----------+------------+----------+
+|rule                        |severity|failed_rows|checked_rows|failed_pct|
++----------------------------+--------+-----------+------------+----------+
+|inspection_id_not_null      |critical|0          |320014      |0.0       |
+|inspection_date_valid       |critical|0          |320014      |0.0       |
+|result_in_domain            |critical|0          |320014      |0.0       |
+|dba_name_not_null           |critical|0          |320014      |0.0       |
+|exact_duplicate_rows        |info    |0          |320014      |0.0       |
+|duplicate_inspection_id_rows|info    |0          |320014      |0.0       |
+|facility_type_present       |warning |5368       |320014      |1.677     |
+|fail_has_violations         |warning |3673       |320014      |1.148     |
+|geo_in_chicago_bbox         |warning |1069       |320014      |0.334     |
+|license_no_present          |warning |864        |320014      |0.27      |
+|city_is_chicago             |warning |341        |320014      |0.107     |
+|risk_known                  |warning |88         |320014      |0.027     |
+|zip_5_digits                |warning |43         |320014      |0.013     |
++----------------------------+--------+-----------+------------+----------+
+
+-- dq_results table (all runs, incl. rerun)
++--------------------------+--------+----------------------------+--------+-----------+------------+----------+
+|run_ts                    |batch_id|rule                        |severity|failed_rows|checked_rows|failed_pct|
++--------------------------+--------+----------------------------+--------+-----------+------------+----------+
+|2026-12-17 12:59:52.114101|1       |city_is_chicago             |warning |132        |119079      |0.111     |
+|2026-12-17 12:59:52.114101|1       |dba_name_not_null           |critical|0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |duplicate_inspection_id_rows|info    |0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |exact_duplicate_rows        |info    |0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |facility_type_present       |warning |4327       |119079      |3.634     |
+|2026-12-17 12:59:52.114101|1       |fail_has_violations         |warning |2735       |119079      |2.297     |
+|2026-12-17 12:59:52.114101|1       |geo_in_chicago_bbox         |warning |372        |119079      |0.312     |
+|2026-12-17 12:59:52.114101|1       |inspection_date_valid       |critical|0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |inspection_id_not_null      |critical|0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |license_no_present          |warning |388        |119079      |0.326     |
+|2026-12-17 12:59:52.114101|1       |result_in_domain            |critical|0          |119079      |0.0       |
+|2026-12-17 12:59:52.114101|1       |risk_known                  |warning |48         |119079      |0.04      |
+|2026-12-17 12:59:52.114101|1       |zip_5_digits                |warning |30         |119079      |0.025     |
+|2026-12-17 13:01:35.839197|2       |city_is_chicago             |warning |96         |80648       |0.119     |
+|2026-12-17 13:01:35.839197|2       |dba_name_not_null           |critical|0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |duplicate_inspection_id_rows|info    |0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |exact_duplicate_rows        |info    |0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |facility_type_present       |warning |380        |80648       |0.471     |
+|2026-12-17 13:01:35.839197|2       |fail_has_violations         |warning |381        |80648       |0.472     |
+|2026-12-17 13:01:35.839197|2       |geo_in_chicago_bbox         |warning |290        |80648       |0.36      |
+|2026-12-17 13:01:35.839197|2       |inspection_date_valid       |critical|0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |inspection_id_not_null      |critical|0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |license_no_present          |warning |159        |80648       |0.197     |
+|2026-12-17 13:01:35.839197|2       |result_in_domain            |critical|0          |80648       |0.0       |
+|2026-12-17 13:01:35.839197|2       |risk_known                  |warning |18         |80648       |0.022     |
+|2026-12-17 13:01:35.839197|2       |zip_5_digits                |warning |4          |80648       |0.005     |
+|2026-12-17 13:03:04.597303|3       |city_is_chicago             |warning |34         |47927       |0.071     |
+|2026-12-17 13:03:04.597303|3       |dba_name_not_null           |critical|0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |duplicate_inspection_id_rows|info    |0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |exact_duplicate_rows        |info    |0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |facility_type_present       |warning |263        |47927       |0.549     |
+|2026-12-17 13:03:04.597303|3       |fail_has_violations         |warning |226        |47927       |0.472     |
+|2026-12-17 13:03:04.597303|3       |geo_in_chicago_bbox         |warning |155        |47927       |0.323     |
+|2026-12-17 13:03:04.597303|3       |inspection_date_valid       |critical|0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |inspection_id_not_null      |critical|0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |license_no_present          |warning |102        |47927       |0.213     |
+|2026-12-17 13:03:04.597303|3       |result_in_domain            |critical|0          |47927       |0.0       |
+|2026-12-17 13:03:04.597303|3       |risk_known                  |warning |5          |47927       |0.01      |
+|2026-12-17 13:03:04.597303|3       |zip_5_digits                |warning |1          |47927       |0.002     |
+|2026-12-17 13:04:29.527794|4       |city_is_chicago             |warning |79         |72360       |0.109     |
+|2026-12-17 13:04:29.527794|4       |dba_name_not_null           |critical|0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |duplicate_inspection_id_rows|info    |0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |exact_duplicate_rows        |info    |0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |facility_type_present       |warning |398        |72360       |0.55      |
+|2026-12-17 13:04:29.527794|4       |fail_has_violations         |warning |331        |72360       |0.457     |
+|2026-12-17 13:04:29.527794|4       |geo_in_chicago_bbox         |warning |252        |72360       |0.348     |
+|2026-12-17 13:04:29.527794|4       |inspection_date_valid       |critical|0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |inspection_id_not_null      |critical|0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |license_no_present          |warning |215        |72360       |0.297     |
+|2026-12-17 13:04:29.527794|4       |result_in_domain            |critical|0          |72360       |0.0       |
+|2026-12-17 13:04:29.527794|4       |risk_known                  |warning |17         |72360       |0.023     |
+|2026-12-17 13:04:29.527794|4       |zip_5_digits                |warning |8          |72360       |0.011     |
+|2026-12-17 13:05:58.786034|3       |city_is_chicago             |warning |34         |47927       |0.071     |
+|2026-12-17 13:05:58.786034|3       |dba_name_not_null           |critical|0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |duplicate_inspection_id_rows|info    |0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |exact_duplicate_rows        |info    |0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |facility_type_present       |warning |263        |47927       |0.549     |
+|2026-12-17 13:05:58.786034|3       |fail_has_violations         |warning |226        |47927       |0.472     |
+|2026-12-17 13:05:58.786034|3       |geo_in_chicago_bbox         |warning |155        |47927       |0.323     |
+|2026-12-17 13:05:58.786034|3       |inspection_date_valid       |critical|0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |inspection_id_not_null      |critical|0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |license_no_present          |warning |102        |47927       |0.213     |
+|2026-12-17 13:05:58.786034|3       |result_in_domain            |critical|0          |47927       |0.0       |
+|2026-12-17 13:05:58.786034|3       |risk_known                  |warning |5          |47927       |0.01      |
+|2026-12-17 13:05:58.786034|3       |zip_5_digits                |warning |1          |47927       |0.002     |
++--------------------------+--------+----------------------------+--------+-----------+------------+----------+
+
+-- quarantine: failed rules
++----+-----+
+|rule|count|
++----+-----+
++----+-----+
+
+-- quarantine sample
++-------------+--------+---------------+-------+---------------+
+|inspection_id|dba_name|inspection_date|results|dq_failed_rules|
++-------------+--------+---------------+-------+---------------+
++-------------+--------+---------------+-------+---------------+
+
+====================================================================================================
+== Value standardisation evidence
+====================================================================================================
+
+-- result distribution
++--------------------+------+
+|result              |count |
++--------------------+------+
+|Pass                |165705|
+|Fail                |61605 |
+|Pass with Conditions|47321 |
+|Out of Business     |26123 |
+|No Entry            |14468 |
+|Not Ready           |4696  |
+|Business Not Located|96    |
++--------------------+------+
+
+-- risk_level distribution
++----------+------+
+|risk_level|count |
++----------+------+
+|High      |238449|
+|Medium    |56629 |
+|Low       |24755 |
+|All       |93    |
+|Unknown   |88    |
++----------+------+
+
+-- facility_group distribution
++------------------+------+
+|facility_group    |count |
++------------------+------+
+|Restaurant        |220418|
+|Grocery / Store   |40571 |
+|School            |20454 |
+|Daycare / Children|16779 |
+|Other             |9590  |
+|Bakery            |4619  |
+|Health care       |4079  |
+|Mobile food       |2869  |
+|Tavern / Bar      |635   |
++------------------+------+
+
+-- inspection_category distribution
++------------------------+------+
+|inspection_category     |count |
++------------------------+------+
+|Canvass                 |200504|
+|License                 |56547 |
+|Complaint               |43350 |
+|Short Form / Fire       |9781  |
+|Other                   |7889  |
+|Suspected Food Poisoning|1263  |
+|Consultation            |679   |
+|Unknown                 |1     |
++------------------------+------+
+
+-- raw city values (bronze) before cleaning
++-----------------+------+
+|city_raw         |count |
++-----------------+------+
+|CHICAGO          |319430|
+|NULL             |185   |
+|CCHICAGO         |62    |
+|SCHAUMBURG       |30    |
+|EVANSTON         |28    |
+|MAYWOOD          |16    |
+|ELK GROVE VILLAGE|13    |
+|OAK PARK         |12    |
+|CHICAGOCHICAGO   |12    |
+|CHICAGOO         |11    |
+|CHICAGO.         |10    |
+|SKOKIE           |10    |
+|CICERO           |9     |
+|BERWYN           |9     |
+|ELMHURST         |8     |
++-----------------+------+
+only showing top 15 rows
+
+-- city after cleaning (silver)
++-----------------+------+
+|city             |count |
++-----------------+------+
+|CHICAGO          |319673|
+|NULL             |39    |
+|SCHAUMBURG       |30    |
+|EVANSTON         |28    |
+|MAYWOOD          |16    |
+|ELK GROVE VILLAGE|13    |
+|OAK PARK         |12    |
+|CHICAGOCHICAGO   |12    |
+|SKOKIE           |10    |
+|CICERO           |9     |
++-----------------+------+
+only showing top 10 rows
+
+====================================================================================================
+== Table history
+====================================================================================================
+
+-- history bronze_inspections
++-------+-----------------------+---------+------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+|version|              timestamp|operation|                                               operationParameters|                                                                                                        operationMetrics|
++-------+-----------------------+---------+------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+|      0|2026-12-17 12:59:27.667|    WRITE|           {mode -> Overwrite, partitionBy -> ["inspection_year"]}|                                                    {numFiles -> 6, numOutputRows -> 119079, numOutputBytes -> 37148560}|
+|      1|2026-12-17 13:01:25.288|    WRITE|                               {mode -> Append, partitionBy -> []}|                                                     {numFiles -> 4, numOutputRows -> 80648, numOutputBytes -> 31092047}|
+|      2|2026-12-17 13:02:56.096|    WRITE|                               {mode -> Append, partitionBy -> []}|                                                     {numFiles -> 3, numOutputRows -> 47927, numOutputBytes -> 17028957}|
+|      3|2026-12-17 13:04:20.284|    WRITE|                               {mode -> Append, partitionBy -> []}|                                                     {numFiles -> 4, numOutputRows -> 72360, numOutputBytes -> 25228586}|
+|      4|2026-12-17 13:05:50.566|    WRITE|{mode -> Overwrite, partitionBy -> [], predicate -> _batch_id = 3}|{numFiles -> 3, numRemovedFiles -> 3, numRemovedBytes -> 17028957, numCopiedRows -> 0, numAddedChangeFiles -> 0, numD...|
++-------+-----------------------+---------+------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+
+-- history silver_inspections
++-------+-----------------------+--------------+------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+|version|              timestamp|     operation|                                                                                                     operationParameters|                                                                                                        operationMetrics|
++-------+-----------------------+--------------+------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+|      0|2026-12-17 13:00:03.632|         WRITE|                                                                 {mode -> Overwrite, partitionBy -> ["inspection_year"]}|                                                   {numFiles -> 30, numOutputRows -> 119079, numOutputBytes -> 46951700}|
+|      1|2026-12-17 13:00:08.009|ADD CONSTRAINT|                                                {name -> valid_inspection_date, expr -> inspection_date >= '2010-01-01'}|                                                                                                                      {}|
+|      2|2026-12-17 13:00:11.276|ADD CONSTRAINT|{name -> valid_result, expr -> result IN ( 'Pass' , 'Fail' , 'Pass with Conditions' , 'Out of Business' , 'No Entry' ...|                                                                                                                      {}|
+|      3|2026-12-17 13:00:14.232|ADD CONSTRAINT|                                                     {name -> inspection_id_not_null, expr -> inspection_id IS NOT NULL}|                                                                                                                      {}|
+|      4|2026-12-17 13:01:54.301|         MERGE|{predicate -> ["((inspection_year#35523 = inspection_year#27147) AND (inspection_id#35507 = inspection_id#27130))"], ...|{numTargetRowsCopied -> 0, numTargetRowsDeleted -> 0, numTargetFilesAdded -> 4, numTargetBytesAdded -> 35455170, numT...|
+|      5|2026-12-17 13:03:16.876|         MERGE|{predicate -> ["((inspection_year#61541 = inspection_year#53689) AND (inspection_id#61525 = inspection_id#53672))"], ...|{numTargetRowsCopied -> 0, numTargetRowsDeleted -> 0, numTargetFilesAdded -> 3, numTargetBytesAdded -> 19517742, numT...|
+|      6| 2026-12-17 13:04:43.83|         MERGE|{predicate -> ["((inspection_year#87549 = inspection_year#79697) AND (inspection_id#87533 = inspection_id#79680))"], ...|{numTargetRowsCopied -> 0, numTargetRowsDeleted -> 0, numTargetFilesAdded -> 4, numTargetBytesAdded -> 29032382, numT...|
+|      7|2026-12-17 13:06:11.901|         MERGE|{predicate -> ["((inspection_year#114865 = inspection_year#107013) AND (inspection_id#114849 = inspection_id#106996))...|{numTargetRowsCopied -> 47927, numTargetRowsDeleted -> 0, numTargetFilesAdded -> 3, numTargetBytesAdded -> 19542439, ...|
++-------+-----------------------+--------------+------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------+
+
+====================================================================================================
+== Storage
+====================================================================================================
+{'bronze_inspections': {'bytes': 127527107, 'mb': 121.62, 'files': 20}, 'silver_inspections': {'bytes': 150499433, 'mb': 143.53, 'files': 44}, 'silver_violations': {'bytes': 96640969, 'mb': 92.16, 'files': 19}, 'silver_quarantine': {'bytes': 18745, 'mb': 0.02, 'files': 5}}
+# 03_pipeline_incremental -- finished 2026-12-17T19:07:52

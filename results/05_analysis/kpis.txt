@@ -1,0 +1,13 @@
++--------------------------------+-----------------------------------------------------------------------+------+
+|kpi                             |definition                                                             |value |
++--------------------------------+-----------------------------------------------------------------------+------+
+|K1_pass_rate                    |share of conclusive inspections that passed (Pass + Pass w/ Conditions)|0.7757|
+|K2_fail_rate                    |share of conclusive inspections that failed                            |0.2243|
+|K3_conditional_pass_share       |share of conclusive inspections that passed with conditions            |0.1723|
+|K4_avg_violations_per_inspection|mean number of violations per conclusive inspection                    |3.7485|
+|K5_avg_violations_failed        |mean number of violations on a failed inspection                       |6.2509|
+|K6_reinspection_pass_rate       |share of re-inspections that pass (any pass)                           |0.9023|
+|K7_canvass_fail_rate            |fail rate of routine canvass inspections                               |0.1974|
+|K8_repeat_failure_rate          |share of licensed establishments (>=2 inspections) with 2+ fails       |0.4081|
+|K9_high_risk_fail_rate          |fail rate of Risk 1 (High) establishments                              |0.2184|
++--------------------------------+-----------------------------------------------------------------------+------+

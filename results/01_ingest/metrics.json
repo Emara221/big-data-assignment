@@ -1,0 +1,107 @@
+{
+  "csv_header_matches_schema": true,
+  "csv_date_format": "yyyy-MM-dd'T'HH:mm:ss.SSS",
+  "download": {
+    "name": "City of Chicago - Food Inspections (4ijn-s7e5)",
+    "source_url": "https://data.cityofchicago.org/api/v3/views/4ijn-s7e5/export.csv?accessType=DOWNLOAD",
+    "soda_url": "https://data.cityofchicago.org/resource/4ijn-s7e5.csv",
+    "download_date": "2026-12-17",
+    "scope": "full dataset (all rows in the 4ijn-s7e5 dataset via parallel SODA CSV pages)"
+  },
+  "raw_csv_size": {
+    "bytes": 364774706,
+    "mb": 347.88,
+    "files": 1
+  },
+  "rows": {
+    "multiline_true": 320014,
+    "multiline_false": 466234,
+    "corrupt": 0,
+    "null_inspection_date": 0
+  },
+  "date_range": {
+    "min": "2010-01-04",
+    "max": "2026-12-16"
+  },
+  "parquet": {
+    "partitioned": {
+      "bytes": 110479990,
+      "mb": 105.36,
+      "files": 17,
+      "write_s": 14.03
+    },
+    "flat": {
+      "bytes": 101400052,
+      "mb": 96.7,
+      "files": 1,
+      "write_s": 15.01
+    }
+  },
+  "codecs": [
+    {
+      "codec": "snappy",
+      "size_mb": 105.36,
+      "files": 17,
+      "write_s": 9.59,
+      "scan_median_s": 1.875,
+      "scan_runs_s": [
+        3.041,
+        1.426,
+        1.875
+      ],
+      "ratio_vs_csv": 3.3
+    },
+    {
+      "codec": "gzip",
+      "size_mb": 60.37,
+      "files": 17,
+      "write_s": 9.28,
+      "scan_median_s": 1.165,
+      "scan_runs_s": [
+        1.224,
+        1.165,
+        1.129
+      ],
+      "ratio_vs_csv": 5.76
+    },
+    {
+      "codec": "zstd",
+      "size_mb": 55.54,
+      "files": 17,
+      "write_s": 8.75,
+      "scan_median_s": 1.15,
+      "scan_runs_s": [
+        1.162,
+        1.15,
+        1.096
+      ],
+      "ratio_vs_csv": 6.26
+    },
+    {
+      "codec": "lz4",
+      "size_mb": 98.18,
+      "files": 17,
+      "write_s": 9.25,
+      "scan_median_s": 1.33,
+      "scan_runs_s": [
+        1.432,
+        1.276,
+        1.33
+      ],
+      "ratio_vs_csv": 3.54
+    },
+    {
+      "codec": "uncompressed",
+      "size_mb": 293.67,
+      "files": 17,
+      "write_s": 18.0,
+      "scan_median_s": 2.07,
+      "scan_runs_s": [
+        2.07,
+        2.182,
+        2.022
+      ],
+      "ratio_vs_csv": 1.18
+    }
+  ]
+}

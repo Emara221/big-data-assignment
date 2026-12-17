@@ -1,0 +1,390 @@
+{
+  "batches": [
+    {
+      "id": 1,
+      "start": "2010-01-01",
+      "end": "2015-12-31",
+      "parquet_rows": 119079
+    },
+    {
+      "id": 2,
+      "start": "2016-01-01",
+      "end": "2019-12-31",
+      "parquet_rows": 80648
+    },
+    {
+      "id": 3,
+      "start": "2020-01-01",
+      "end": "2022-12-31",
+      "parquet_rows": 47927
+    },
+    {
+      "id": 4,
+      "start": "2023-01-01",
+      "end": "2026-12-31",
+      "parquet_rows": 72360
+    }
+  ],
+  "unassigned_rows": 0,
+  "runs": [
+    {
+      "batch": 1,
+      "label": "initial load",
+      "seconds": 117.1,
+      "bronze": {
+        "batch": 1,
+        "action": "CREATE (initial load)",
+        "source_rows": 119079,
+        "bronze_total": 119079
+      },
+      "silver": {
+        "batch": 1,
+        "bronze_rows": 119079,
+        "exact_duplicates": 0,
+        "quarantined": 0,
+        "duplicate_ids_removed": 0,
+        "silver_operation": "CREATE",
+        "silver_op_metrics": {
+          "version": 3,
+          "operation": "ADD CONSTRAINT"
+        },
+        "silver_total": 119079,
+        "violations_total": 363011
+      },
+      "gold": {
+        "gold_outcomes_monthly": 72,
+        "gold_outcomes_by_risk": 5,
+        "gold_outcomes_by_facility": 9,
+        "gold_outcomes_by_inspection_type": 13,
+        "gold_outcomes_by_zip": 94,
+        "gold_violation_frequency": 46,
+        "gold_establishments": 24883,
+        "gold_kpis": 9
+      },
+      "snapshot": {
+        "bronze": 119079,
+        "silver": 119079,
+        "silver_distinct_ids": 119079,
+        "silver_violations": 363011,
+        "quarantine": 0
+      }
+    },
+    {
+      "batch": 2,
+      "label": "incremental",
+      "seconds": 91.2,
+      "bronze": {
+        "batch": 2,
+        "action": "APPEND",
+        "source_rows": 80648,
+        "bronze_total": 199727
+      },
+      "silver": {
+        "batch": 2,
+        "bronze_rows": 80648,
+        "exact_duplicates": 0,
+        "quarantined": 0,
+        "duplicate_ids_removed": 0,
+        "silver_operation": "MERGE",
+        "silver_op_metrics": {
+          "version": 4,
+          "operation": "MERGE",
+          "numOutputRows": "80648",
+          "numTargetBytesAdded": "35455170",
+          "numTargetRowsInserted": "80648",
+          "numTargetFilesAdded": "4",
+          "numTargetRowsMatchedDeleted": "0",
+          "numTargetFilesRemoved": "0",
+          "numTargetRowsMatchedUpdated": "0",
+          "executionTimeMs": "15387",
+          "numTargetDeletionVectorsUpdated": "0",
+          "numTargetRowsCopied": "0",
+          "rewriteTimeMs": "4680",
+          "numTargetRowsUpdated": "0",
+          "numTargetDeletionVectorsRemoved": "0",
+          "numTargetRowsDeleted": "0",
+          "scanTimeMs": "1498",
+          "numSourceRows": "80648",
+          "numTargetDeletionVectorsAdded": "0",
+          "numTargetChangeFilesAdded": "0",
+          "numTargetRowsNotMatchedBySourceUpdated": "0",
+          "numTargetRowsNotMatchedBySourceDeleted": "0",
+          "numTargetBytesRemoved": "0"
+        },
+        "silver_total": 199727,
+        "violations_total": 648405
+      },
+      "gold": {
+        "gold_outcomes_monthly": 120,
+        "gold_outcomes_by_risk": 5,
+        "gold_outcomes_by_facility": 9,
+        "gold_outcomes_by_inspection_type": 14,
+        "gold_outcomes_by_zip": 110,
+        "gold_violation_frequency": 109,
+        "gold_establishments": 32653,
+        "gold_kpis": 9
+      },
+      "snapshot": {
+        "bronze": 199727,
+        "silver": 199727,
+        "silver_distinct_ids": 199727,
+        "silver_violations": 648405,
+        "quarantine": 0
+      }
+    },
+    {
+      "batch": 3,
+      "label": "incremental",
+      "seconds": 79.0,
+      "bronze": {
+        "batch": 3,
+        "action": "APPEND",
+        "source_rows": 47927,
+        "bronze_total": 247654
+      },
+      "silver": {
+        "batch": 3,
+        "bronze_rows": 47927,
+        "exact_duplicates": 0,
+        "quarantined": 0,
+        "duplicate_ids_removed": 0,
+        "silver_operation": "MERGE",
+        "silver_op_metrics": {
+          "version": 5,
+          "operation": "MERGE",
+          "numOutputRows": "47927",
+          "numTargetBytesAdded": "19517742",
+          "numTargetRowsInserted": "47927",
+          "numTargetFilesAdded": "3",
+          "numTargetRowsMatchedDeleted": "0",
+          "numTargetFilesRemoved": "0",
+          "numTargetRowsMatchedUpdated": "0",
+          "executionTimeMs": "10080",
+          "numTargetDeletionVectorsUpdated": "0",
+          "numTargetRowsCopied": "0",
+          "rewriteTimeMs": "2468",
+          "numTargetRowsUpdated": "0",
+          "numTargetDeletionVectorsRemoved": "0",
+          "numTargetRowsDeleted": "0",
+          "scanTimeMs": "1551",
+          "numSourceRows": "47927",
+          "numTargetDeletionVectorsAdded": "0",
+          "numTargetChangeFilesAdded": "0",
+          "numTargetRowsNotMatchedBySourceUpdated": "0",
+          "numTargetRowsNotMatchedBySourceDeleted": "0",
+          "numTargetBytesRemoved": "0"
+        },
+        "silver_total": 247654,
+        "violations_total": 812532
+      },
+      "gold": {
+        "gold_outcomes_monthly": 156,
+        "gold_outcomes_by_risk": 5,
+        "gold_outcomes_by_facility": 9,
+        "gold_outcomes_by_inspection_type": 14,
+        "gold_outcomes_by_zip": 115,
+        "gold_violation_frequency": 110,
+        "gold_establishments": 37356,
+        "gold_kpis": 9
+      },
+      "snapshot": {
+        "bronze": 247654,
+        "silver": 247654,
+        "silver_distinct_ids": 247654,
+        "silver_violations": 812532,
+        "quarantine": 0
+      }
+    },
+    {
+      "batch": 4,
+      "label": "incremental",
+      "seconds": 86.6,
+      "bronze": {
+        "batch": 4,
+        "action": "APPEND",
+        "source_rows": 72360,
+        "bronze_total": 320014
+      },
+      "silver": {
+        "batch": 4,
+        "bronze_rows": 72360,
+        "exact_duplicates": 0,
+        "quarantined": 0,
+        "duplicate_ids_removed": 0,
+        "silver_operation": "MERGE",
+        "silver_op_metrics": {
+          "version": 6,
+          "operation": "MERGE",
+          "numOutputRows": "72360",
+          "numTargetBytesAdded": "29032382",
+          "numTargetRowsInserted": "72360",
+          "numTargetFilesAdded": "4",
+          "numTargetRowsMatchedDeleted": "0",
+          "numTargetFilesRemoved": "0",
+          "numTargetRowsMatchedUpdated": "0",
+          "executionTimeMs": "12202",
+          "numTargetDeletionVectorsUpdated": "0",
+          "numTargetRowsCopied": "0",
+          "rewriteTimeMs": "3750",
+          "numTargetRowsUpdated": "0",
+          "numTargetDeletionVectorsRemoved": "0",
+          "numTargetRowsDeleted": "0",
+          "scanTimeMs": "1400",
+          "numSourceRows": "72360",
+          "numTargetDeletionVectorsAdded": "0",
+          "numTargetChangeFilesAdded": "0",
+          "numTargetRowsNotMatchedBySourceUpdated": "0",
+          "numTargetRowsNotMatchedBySourceDeleted": "0",
+          "numTargetBytesRemoved": "0"
+        },
+        "silver_total": 320014,
+        "violations_total": 1034647
+      },
+      "gold": {
+        "gold_outcomes_monthly": 204,
+        "gold_outcomes_by_risk": 5,
+        "gold_outcomes_by_facility": 9,
+        "gold_outcomes_by_inspection_type": 14,
+        "gold_outcomes_by_zip": 138,
+        "gold_violation_frequency": 110,
+        "gold_establishments": 44152,
+        "gold_kpis": 9
+      },
+      "snapshot": {
+        "bronze": 320014,
+        "silver": 320014,
+        "silver_distinct_ids": 320014,
+        "silver_violations": 1034647,
+        "quarantine": 0
+      }
+    }
+  ],
+  "rerun": {
+    "batch": 3,
+    "label": "RERUN (idempotency test)",
+    "seconds": 85.6,
+    "bronze": {
+      "batch": 3,
+      "action": "REPLACE batch (rerun, replaceWhere)",
+      "source_rows": 47927,
+      "bronze_total": 320014
+    },
+    "silver": {
+      "batch": 3,
+      "bronze_rows": 47927,
+      "exact_duplicates": 0,
+      "quarantined": 0,
+      "duplicate_ids_removed": 0,
+      "silver_operation": "MERGE",
+      "silver_op_metrics": {
+        "version": 7,
+        "operation": "MERGE",
+        "numOutputRows": "47927",
+        "numTargetBytesAdded": "19542439",
+        "numTargetRowsInserted": "0",
+        "numTargetFilesAdded": "3",
+        "numTargetRowsMatchedDeleted": "0",
+        "numTargetFilesRemoved": "3",
+        "numTargetRowsMatchedUpdated": "0",
+        "executionTimeMs": "11107",
+        "numTargetDeletionVectorsUpdated": "0",
+        "numTargetRowsCopied": "47927",
+        "rewriteTimeMs": "3633",
+        "numTargetRowsUpdated": "0",
+        "numTargetDeletionVectorsRemoved": "0",
+        "numTargetRowsDeleted": "0",
+        "scanTimeMs": "1547",
+        "numSourceRows": "47927",
+        "numTargetDeletionVectorsAdded": "0",
+        "numTargetChangeFilesAdded": "0",
+        "numTargetRowsNotMatchedBySourceUpdated": "0",
+        "numTargetRowsNotMatchedBySourceDeleted": "0",
+        "numTargetBytesRemoved": "19517742"
+      },
+      "silver_total": 320014,
+      "violations_total": 1034647
+    },
+    "gold": {
+      "gold_outcomes_monthly": 204,
+      "gold_outcomes_by_risk": 5,
+      "gold_outcomes_by_facility": 9,
+      "gold_outcomes_by_inspection_type": 14,
+      "gold_outcomes_by_zip": 138,
+      "gold_violation_frequency": 110,
+      "gold_establishments": 44152,
+      "gold_kpis": 9
+    },
+    "snapshot": {
+      "bronze": 320014,
+      "silver": 320014,
+      "silver_distinct_ids": 320014,
+      "silver_violations": 1034647,
+      "quarantine": 0
+    }
+  },
+  "idempotency": {
+    "before": {
+      "bronze": 320014,
+      "silver": 320014,
+      "silver_distinct_ids": 320014,
+      "silver_violations": 1034647,
+      "quarantine": 0
+    },
+    "after": {
+      "bronze": 320014,
+      "silver": 320014,
+      "silver_distinct_ids": 320014,
+      "silver_violations": 1034647,
+      "quarantine": 0
+    },
+    "unchanged": true,
+    "duplicate_inspection_ids_in_silver": 0,
+    "rerun_silver_merge_metrics": {
+      "version": 7,
+      "operation": "MERGE",
+      "numOutputRows": "47927",
+      "numTargetBytesAdded": "19542439",
+      "numTargetRowsInserted": "0",
+      "numTargetFilesAdded": "3",
+      "numTargetRowsMatchedDeleted": "0",
+      "numTargetFilesRemoved": "3",
+      "numTargetRowsMatchedUpdated": "0",
+      "executionTimeMs": "11107",
+      "numTargetDeletionVectorsUpdated": "0",
+      "numTargetRowsCopied": "47927",
+      "rewriteTimeMs": "3633",
+      "numTargetRowsUpdated": "0",
+      "numTargetDeletionVectorsRemoved": "0",
+      "numTargetRowsDeleted": "0",
+      "scanTimeMs": "1547",
+      "numSourceRows": "47927",
+      "numTargetDeletionVectorsAdded": "0",
+      "numTargetChangeFilesAdded": "0",
+      "numTargetRowsNotMatchedBySourceUpdated": "0",
+      "numTargetRowsNotMatchedBySourceDeleted": "0",
+      "numTargetBytesRemoved": "19517742"
+    }
+  },
+  "delta_sizes": {
+    "bronze_inspections": {
+      "bytes": 127527107,
+      "mb": 121.62,
+      "files": 20
+    },
+    "silver_inspections": {
+      "bytes": 150499433,
+      "mb": 143.53,
+      "files": 44
+    },
+    "silver_violations": {
+      "bytes": 96640969,
+      "mb": 92.16,
+      "files": 19
+    },
+    "silver_quarantine": {
+      "bytes": 18745,
+      "mb": 0.02,
+      "files": 5
+    }
+  }
+}

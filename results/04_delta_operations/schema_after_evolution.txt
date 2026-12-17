@@ -1,0 +1,11 @@
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- result: string (nullable = true)
+ |-- violation_count: integer (nullable = true)
+ |-- inspector_team: string (nullable = true)
+ |-- reinspection_due: date (nullable = true)

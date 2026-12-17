@@ -1,0 +1,210 @@
+{
+  "storage": {
+    "csv_mb": 347.88,
+    "parquet_snappy_partitioned_mb": 105.36,
+    "parquet_files": 17,
+    "reduction_pct": 69.7
+  },
+  "queries": [
+    {
+      "query": "Q1_results_per_year",
+      "csv_median_s": 14.519,
+      "parquet_median_s": 0.655,
+      "speedup_x": 22.17,
+      "identical_results": true,
+      "csv_scan": [
+        {
+          "node": "Scan csv",
+          "number of output rows": "320,014",
+          "number of files read": "1",
+          "metadata time": "0 ms",
+          "size of files read": "347.9 MiB"
+        }
+      ],
+      "parquet_scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "17",
+          "scan time": "total (min, med, max (stageId: taskId))\n3.1 s (80 ms, 221 ms, 228 ms (stage 82.0: task 153))",
+          "dynamic partition pruning time": "0 ms",
+          "metadata time": "0 ms",
+          "size of files read": "105.4 MiB",
+          "number of output rows": "320,014",
+          "number of partitions read": "17"
+        }
+      ],
+      "csv_runs": {
+        "first_run_s": 16.701,
+        "runs_s": [
+          14.519,
+          15.097,
+          13.519
+        ],
+        "median_s": 14.519,
+        "min_s": 13.519,
+        "max_s": 15.097
+      },
+      "parquet_runs": {
+        "first_run_s": 0.853,
+        "runs_s": [
+          0.684,
+          0.655,
+          0.655
+        ],
+        "median_s": 0.655,
+        "min_s": 0.655,
+        "max_s": 0.684
+      }
+    },
+    {
+      "query": "Q2_fail_rate_by_risk_2023",
+      "csv_median_s": 11.847,
+      "parquet_median_s": 0.245,
+      "speedup_x": 48.36,
+      "identical_results": true,
+      "csv_scan": [
+        {
+          "node": "Scan csv",
+          "number of output rows": "320,014",
+          "number of files read": "1",
+          "metadata time": "0 ms",
+          "size of files read": "347.9 MiB"
+        }
+      ],
+      "parquet_scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "1",
+          "scan time": "total (min, med, max (stageId: taskId))\n52 ms (24 ms, 28 ms, 28 ms (stage 171.0: task 216))",
+          "dynamic partition pruning time": "0 ms",
+          "metadata time": "0 ms",
+          "size of files read": "6.4 MiB",
+          "number of output rows": "18,261",
+          "number of partitions read": "1"
+        }
+      ],
+      "csv_runs": {
+        "first_run_s": 11.67,
+        "runs_s": [
+          11.779,
+          12.167,
+          11.847
+        ],
+        "median_s": 11.847,
+        "min_s": 11.779,
+        "max_s": 12.167
+      },
+      "parquet_runs": {
+        "first_run_s": 0.259,
+        "runs_s": [
+          0.305,
+          0.245,
+          0.239
+        ],
+        "median_s": 0.245,
+        "min_s": 0.239,
+        "max_s": 0.305
+      }
+    },
+    {
+      "query": "Q3_avg_violations_by_facility",
+      "csv_median_s": 15.523,
+      "parquet_median_s": 2.304,
+      "speedup_x": 6.74,
+      "identical_results": true,
+      "csv_scan": [
+        {
+          "node": "Scan csv",
+          "number of output rows": "320,014",
+          "number of files read": "1",
+          "metadata time": "0 ms",
+          "size of files read": "347.9 MiB"
+        }
+      ],
+      "parquet_scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "17",
+          "scan time": "total (min, med, max (stageId: taskId))\n9.8 s (265 ms, 682 ms, 878 ms (stage 215.0: task 350))",
+          "dynamic partition pruning time": "0 ms",
+          "metadata time": "0 ms",
+          "size of files read": "105.4 MiB",
+          "number of output rows": "320,014",
+          "number of partitions read": "17"
+        }
+      ],
+      "csv_runs": {
+        "first_run_s": 16.587,
+        "runs_s": [
+          15.745,
+          15.274,
+          15.523
+        ],
+        "median_s": 15.523,
+        "min_s": 15.274,
+        "max_s": 15.745
+      },
+      "parquet_runs": {
+        "first_run_s": 2.508,
+        "runs_s": [
+          2.317,
+          2.272,
+          2.304
+        ],
+        "median_s": 2.304,
+        "min_s": 2.272,
+        "max_s": 2.317
+      }
+    },
+    {
+      "query": "Q4_top_failing_zips_since_2020",
+      "csv_median_s": 11.974,
+      "parquet_median_s": 0.251,
+      "speedup_x": 47.71,
+      "identical_results": true,
+      "csv_scan": [
+        {
+          "node": "Scan csv",
+          "number of output rows": "61,605",
+          "number of files read": "1",
+          "metadata time": "0 ms",
+          "size of files read": "347.9 MiB"
+        }
+      ],
+      "parquet_scan": [
+        {
+          "node": "Scan parquet",
+          "number of files read": "7",
+          "scan time": "total (min, med, max (stageId: taskId))\n813 ms (51 ms, 92 ms, 118 ms (stage 254.0: task 450))",
+          "dynamic partition pruning time": "0 ms",
+          "metadata time": "0 ms",
+          "size of files read": "40.3 MiB",
+          "number of output rows": "120,287",
+          "number of partitions read": "7"
+        }
+      ],
+      "csv_runs": {
+        "first_run_s": 11.651,
+        "runs_s": [
+          12.111,
+          11.673,
+          11.974
+        ],
+        "median_s": 11.974,
+        "min_s": 11.673,
+        "max_s": 12.111
+      },
+      "parquet_runs": {
+        "first_run_s": 0.379,
+        "runs_s": [
+          0.283,
+          0.251,
+          0.248
+        ],
+        "median_s": 0.251,
+        "min_s": 0.248,
+        "max_s": 0.283
+      }
+    }
+  ]
+}

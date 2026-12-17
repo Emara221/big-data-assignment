@@ -1,0 +1,48 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]
+Batched: true
+Location: InMemoryFileIndex [file:/workspace/data/parquet/inspections]
+PartitionFilters: [isnotnull(inspection_year#53), (inspection_year#53 = 2024)]
+PushedFilters: [IsNotNull(inspection_date)]
+ReadSchema: struct<risk:string,inspection_date:date,results:string>
+
+(2) Filter
+Input [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]
+Condition : (isnotnull(inspection_date#46) AND (month(inspection_date#46) <= 3))
+
+(3) Project
+Output [2]: [risk#41, results#48]
+Input [4]: [risk#41, inspection_date#46, results#48, inspection_year#53]
+
+(4) HashAggregate
+Input [2]: [risk#41, results#48]
+Keys [1]: [risk#41]
+Functions [2]: [partial_count(1), partial_avg(cast((results#48 = Fail) as int))]
+Aggregate Attributes [3]: [count#410L, sum#411, count#412L]
+Results [4]: [risk#41, count#413L, sum#414, count#415L]
+
+(5) Exchange
+Input [4]: [risk#41, count#413L, sum#414, count#415L]
+Arguments: hashpartitioning(risk#41, 16), ENSURE_REQUIREMENTS, [plan_id=488]
+
+(6) HashAggregate
+Input [4]: [risk#41, count#413L, sum#414, count#415L]
+Keys [1]: [risk#41]
+Functions [2]: [count(1), avg(cast((results#48 = Fail) as int))]
+Aggregate Attributes [2]: [count(1)#403L, avg(cast((results#48 = Fail) as int))#405]
+Results [3]: [risk#41, count(1)#403L AS n#404L, avg(cast((results#48 = Fail) as int))#405 AS fail_rate#406]
+
+(7) AdaptiveSparkPlan
+Output [3]: [risk#41, n#404L, fail_rate#406]
+Arguments: isFinalPlan=false
+

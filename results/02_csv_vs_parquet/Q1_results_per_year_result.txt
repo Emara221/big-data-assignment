@@ -1,0 +1,116 @@
++----+--------------------+-----+
+|year|results             |count|
++----+--------------------+-----+
+|2010|Business Not Located|10   |
+|2010|Fail                |4503 |
+|2010|Out of Business     |676  |
+|2010|Pass                |11454|
+|2010|Pass w/ Conditions  |1425 |
+|2011|Business Not Located|16   |
+|2011|Fail                |4355 |
+|2011|Out of Business     |1147 |
+|2011|Pass                |11713|
+|2011|Pass w/ Conditions  |1516 |
+|2012|Business Not Located|11   |
+|2012|Fail                |3642 |
+|2012|No Entry            |245  |
+|2012|Out of Business     |2592 |
+|2012|Pass                |10845|
+|2012|Pass w/ Conditions  |1531 |
+|2013|Business Not Located|4    |
+|2013|Fail                |3349 |
+|2013|No Entry            |708  |
+|2013|Out of Business     |3167 |
+|2013|Pass                |11964|
+|2013|Pass w/ Conditions  |1755 |
+|2014|Business Not Located|9    |
+|2014|Fail                |3719 |
+|2014|No Entry            |760  |
+|2014|Out of Business     |2150 |
+|2014|Pass                |12593|
+|2014|Pass w/ Conditions  |2309 |
+|2015|Business Not Located|4    |
+|2015|Fail                |3607 |
+|2015|No Entry            |887  |
+|2015|Not Ready           |249  |
+|2015|Out of Business     |1879 |
+|2015|Pass                |12127|
+|2015|Pass w/ Conditions  |2158 |
+|2016|Business Not Located|4    |
+|2016|Fail                |4298 |
+|2016|No Entry            |1068 |
+|2016|Not Ready           |340  |
+|2016|Out of Business     |1546 |
+|2016|Pass                |12928|
+|2016|Pass w/ Conditions  |2634 |
+|2017|Business Not Located|2    |
+|2017|Fail                |4121 |
+|2017|No Entry            |1159 |
+|2017|Not Ready           |423  |
+|2017|Out of Business     |1504 |
+|2017|Pass                |12239|
+|2017|Pass w/ Conditions  |2139 |
+|2018|Business Not Located|6    |
+|2018|Fail                |3318 |
+|2018|No Entry            |687  |
+|2018|Not Ready           |457  |
+|2018|Out of Business     |1192 |
+|2018|Pass                |6371 |
+|2018|Pass w/ Conditions  |5160 |
+|2019|Business Not Located|5    |
+|2019|Fail                |3612 |
+|2019|No Entry            |1020 |
+|2019|Not Ready           |463  |
+|2019|Out of Business     |1443 |
+|2019|Pass                |4568 |
+|2019|Pass w/ Conditions  |7941 |
+|2020|Business Not Located|1    |
+|2020|Fail                |2935 |
+|2020|No Entry            |772  |
+|2020|Not Ready           |351  |
+|2020|Out of Business     |1399 |
+|2020|Pass                |5736 |
+|2020|Pass w/ Conditions  |3929 |
+|2021|Business Not Located|3    |
+|2021|Fail                |3035 |
+|2021|No Entry            |1121 |
+|2021|Not Ready           |359  |
+|2021|Out of Business     |1246 |
+|2021|Pass                |6919 |
+|2021|Pass w/ Conditions  |3185 |
+|2022|Business Not Located|6    |
+|2022|Fail                |3554 |
+|2022|No Entry            |1035 |
+|2022|Not Ready           |331  |
+|2022|Out of Business     |1278 |
+|2022|Pass                |8229 |
+|2022|Pass w/ Conditions  |2503 |
+|2023|Business Not Located|4    |
+|2023|Fail                |3835 |
+|2023|No Entry            |1160 |
+|2023|Not Ready           |379  |
+|2023|Out of Business     |1305 |
+|2023|Pass                |9224 |
+|2023|Pass w/ Conditions  |2354 |
+|2024|Business Not Located|7    |
+|2024|Fail                |3481 |
+|2024|No Entry            |1381 |
+|2024|Not Ready           |408  |
+|2024|Out of Business     |1437 |
+|2024|Pass                |9908 |
+|2024|Pass w/ Conditions  |2606 |
+|2025|Business Not Located|2    |
+|2025|Fail                |3391 |
+|2025|No Entry            |1415 |
+|2025|Not Ready           |444  |
+|2025|Out of Business     |1284 |
+|2025|Pass                |10388|
+|2025|Pass w/ Conditions  |2281 |
+|2026|Business Not Located|2    |
+|2026|Fail                |2850 |
+|2026|No Entry            |1050 |
+|2026|Not Ready           |492  |
+|2026|Out of Business     |878  |
+|2026|Pass                |8499 |
+|2026|Pass w/ Conditions  |1895 |
++----+--------------------+-----+

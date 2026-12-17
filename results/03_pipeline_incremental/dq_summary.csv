@@ -1,0 +1,14 @@
+rule,severity,failed_rows,checked_rows,failed_pct
+inspection_id_not_null,critical,0,320014,0.0
+inspection_date_valid,critical,0,320014,0.0
+result_in_domain,critical,0,320014,0.0
+dba_name_not_null,critical,0,320014,0.0
+exact_duplicate_rows,info,0,320014,0.0
+duplicate_inspection_id_rows,info,0,320014,0.0
+facility_type_present,warning,5368,320014,1.677
+fail_has_violations,warning,3673,320014,1.148
+geo_in_chicago_bbox,warning,1069,320014,0.334
+license_no_present,warning,864,320014,0.27
+city_is_chicago,warning,341,320014,0.107
+risk_known,warning,88,320014,0.027
+zip_5_digits,warning,43,320014,0.013

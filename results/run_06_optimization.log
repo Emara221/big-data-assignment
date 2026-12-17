@@ -1,0 +1,84 @@
+# 06_optimization -- started 2026-12-17T19:14:21
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-6c7a6645-3404-40bf-a0ea-7cd97935d212;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 719ms :: artifacts dl 60ms
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-6c7a6645-3404-40bf-a0ea-7cd97935d212
+	confs: [default]
+	0 artifacts copied, 3 already retrieved (0kB/47ms)
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+====================================================================================================
+== O1 -- partition pruning
+====================================================================================================
+flat parquet (no partitions): {'first_run_s': 8.08, 'runs_s': [0.826, 0.4, 0.338], 'median_s': 0.4, 'min_s': 0.338, 'max_s': 0.826}
+flat parquet (no partitions) scan metrics: [{'node': 'Scan parquet', 'number of files read': '1', 'scan time': 'total (min, med, max (stageId: taskId))\n167 ms (35 ms, 39 ms, 57 ms (stage 11.0: task 18))', 'metadata time': '0 ms', 'size of files read': '96.7 MiB', 'number of output rows': '60,000'}]
+[plan saved] plans/O1_flat.txt
+partitioned parquet (inspection_year): {'first_run_s': 0.434, 'runs_s': [0.289, 0.318, 0.244], 'median_s': 0.289, 'min_s': 0.244, 'max_s': 0.318}
+partitioned parquet (inspection_year) scan metrics: [{'node': 'Scan parquet', 'number of files read': '1', 'scan time': 'total (min, med, max (stageId: taskId))\n65 ms (31 ms, 34 ms, 34 ms (stage 23.0: task 31))', 'dynamic partition pruning time': '0 ms', 'metadata time': '1 ms', 'size of files read': '6.5 MiB', 'number of output rows': '19,228', 'number of partitions read': '1'}]
+[plan saved] plans/O1_partitioned.txt
+delta silver (partitioned): {'first_run_s': 6.025, 'runs_s': [1.21, 1.212, 1.111], 'median_s': 1.21, 'min_s': 1.111, 'max_s': 1.212}
+delta silver (partitioned) scan metrics: [{'node': 'Scan ExistingRDD Delta Table State with Stats #7 - file:///workspace/data/delta/silver_inspections/_delta_log', 'number of output rows': '41'}]
+[plan saved] plans/O1_delta_silver.txt
+
+====================================================================================================
+== O2 -- caching
+====================================================================================================
+uncached workload (4 queries): {'first_run_s': 8.891, 'runs_s': [8.004, 7.527, 6.756], 'median_s': 7.527, 'min_s': 6.756, 'max_s': 8.004}
+[plan saved] plans/O2_uncached.txt
+cache materialisation: 2.17s for 274,631 rows
+cached workload (4 queries): {'first_run_s': 1.034, 'runs_s': [0.618, 0.423, 0.521], 'median_s': 0.521, 'min_s': 0.423, 'max_s': 0.618}
+[plan saved] plans/O2_cached.txt
+cached RDD storage: [{'id': 74, 'mem': 53368}, {'id': 78, 'mem': 42366}, {'id': 319, 'mem': 2908952}]
+
+====================================================================================================
+== O3 -- broadcast join
+====================================================================================================
+fact rows=1,034,647  dim rows=110
+sort-merge join (broadcast disabled): {'first_run_s': 3.405, 'runs_s': [2.401, 1.878, 1.786], 'median_s': 1.878, 'min_s': 1.786, 'max_s': 2.401}
+sort-merge join (broadcast disabled) scan metrics: [{'node': 'Scan ExistingRDD Delta Table State with Stats #4 - file:///workspace/data/delta/gold_violation_frequency/_delta_log', 'number of output rows': '1'}]
+[plan saved] plans/O3_sortmerge.txt
+broadcast hash join (hint): {'first_run_s': 1.923, 'runs_s': [1.708, 1.798, 1.535], 'median_s': 1.708, 'min_s': 1.535, 'max_s': 1.798}
+broadcast hash join (hint) scan metrics: [{'node': 'Scan ExistingRDD Delta Table State with Stats #4 - file:///workspace/data/delta/gold_violation_frequency/_delta_log', 'number of output rows': '1'}]
+[plan saved] plans/O3_broadcast.txt
+
+====================================================================================================
+== O4 -- small files vs compaction (repartition + OPTIMIZE)
+====================================================================================================
+400 small files (400 files, 145.79 MB): {'first_run_s': 9.135, 'runs_s': [7.76, 7.555, 7.701], 'median_s': 7.701, 'min_s': 7.555, 'max_s': 7.76}
+400 small files (400 files, 145.79 MB) scan metrics: [{'node': 'Scan ExistingRDD Delta Table State #0 - file:///workspace/data/delta/opt_small_files/_delta_log', 'number of output rows': '402'}]
+[plan saved] plans/O4_small_files.txt
+OPTIMIZE took 41.9s: {'numFilesAdded': 1, 'numFilesRemoved': 400}
+after OPTIMIZE (1 files): {'first_run_s': 0.574, 'runs_s': [0.662, 0.713, 0.703], 'median_s': 0.703, 'min_s': 0.662, 'max_s': 0.713}
+after OPTIMIZE (1 files) scan metrics: [{'node': 'Scan ExistingRDD Delta Table State #1 - file:///workspace/data/delta/opt_small_files/_delta_log', 'number of output rows': '403'}]
+[plan saved] plans/O4_optimized.txt
+
+====================================================================================================
+== Summary
+====================================================================================================
++--------------------+--------------------+--------+----------------------+-------+---------+
+|experiment          |before              |before_s|after                 |after_s|speedup_x|
++--------------------+--------------------+--------+----------------------+-------+---------+
+|O1 partition pruning|flat parquet        |0.4     |partitioned parquet   |0.289  |1.38     |
+|O2 caching          |uncached (4 queries)|7.527   |cached (4 queries)    |0.521  |14.45    |
+|O3 join strategy    |sort-merge join     |1.878   |broadcast hash join   |1.708  |1.1      |
+|O4 file layout      |400 small files     |7.701   |1 files after OPTIMIZE|0.703  |10.95    |
++--------------------+--------------------+--------+----------------------+-------+---------+
+# 06_optimization -- finished 2026-12-17T19:18:09

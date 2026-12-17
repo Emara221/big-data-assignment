@@ -1,0 +1,6 @@
+risk_level,inspections,pass,pass_with_conditions,fail,fail_rate,avg_violations
+High,208973,126511,36813,45649,0.2184,3.915
+Medium,47804,28636,8409,10759,0.2251,3.438
+Low,17812,10543,2099,5170,0.2903,2.634
+All,6,1,0,5,0.8333,0.0
+Unknown,36,14,0,22,0.6111,0.194

@@ -1,0 +1,8 @@
++--------------------+--------------------+--------+----------------------+-------+---------+
+|experiment          |before              |before_s|after                 |after_s|speedup_x|
++--------------------+--------------------+--------+----------------------+-------+---------+
+|O1 partition pruning|flat parquet        |0.4     |partitioned parquet   |0.289  |1.38     |
+|O2 caching          |uncached (4 queries)|7.527   |cached (4 queries)    |0.521  |14.45    |
+|O3 join strategy    |sort-merge join     |1.878   |broadcast hash join   |1.708  |1.1      |
+|O4 file layout      |400 small files     |7.701   |1 files after OPTIMIZE|0.703  |10.95    |
++--------------------+--------------------+--------+----------------------+-------+---------+

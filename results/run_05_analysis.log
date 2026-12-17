@@ -1,0 +1,343 @@
+# 05_analysis -- started 2026-12-17T19:11:07
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-b784baee-1a19-4e64-b7a0-481222ae4bf9;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 177ms :: artifacts dl 11ms
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-b784baee-1a19-4e64-b7a0-481222ae4bf9
+	confs: [default]
+	0 artifacts copied, 3 already retrieved (0kB/6ms)
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+====================================================================================================
+== KPIs
+====================================================================================================
+
+-- kpis
++--------------------------------+-----------------------------------------------------------------------+------+
+|kpi                             |definition                                                             |value |
++--------------------------------+-----------------------------------------------------------------------+------+
+|K1_pass_rate                    |share of conclusive inspections that passed (Pass + Pass w/ Conditions)|0.7757|
+|K2_fail_rate                    |share of conclusive inspections that failed                            |0.2243|
+|K3_conditional_pass_share       |share of conclusive inspections that passed with conditions            |0.1723|
+|K4_avg_violations_per_inspection|mean number of violations per conclusive inspection                    |3.7485|
+|K5_avg_violations_failed        |mean number of violations on a failed inspection                       |6.2509|
+|K6_reinspection_pass_rate       |share of re-inspections that pass (any pass)                           |0.9023|
+|K7_canvass_fail_rate            |fail rate of routine canvass inspections                               |0.1974|
+|K8_repeat_failure_rate          |share of licensed establishments (>=2 inspections) with 2+ fails       |0.4081|
+|K9_high_risk_fail_rate          |fail rate of Risk 1 (High) establishments                              |0.2184|
++--------------------------------+-----------------------------------------------------------------------+------+
+
+====================================================================================================
+== Outcomes by year
+====================================================================================================
+
+-- outcomes_by_year
++----+-----------+-----+--------------------+----+---------+--------+--------------+
+|year|inspections|pass |pass_with_conditions|fail|fail_rate|pwc_rate|avg_violations|
++----+-----------+-----+--------------------+----+---------+--------+--------------+
+|2010|17382      |11454|1425                |4503|0.2591   |0.082   |3.13          |
+|2011|17584      |11713|1516                |4355|0.2477   |0.0862  |3.43          |
+|2012|16018      |10845|1531                |3642|0.2274   |0.0956  |3.56          |
+|2013|17068      |11964|1755                |3349|0.1962   |0.1028  |3.43          |
+|2014|18621      |12593|2309                |3719|0.1997   |0.124   |3.59          |
+|2015|17892      |12127|2158                |3607|0.2016   |0.1206  |3.63          |
+|2016|19860      |12928|2634                |4298|0.2164   |0.1326  |3.41          |
+|2017|18499      |12239|2139                |4121|0.2228   |0.1156  |3.34          |
+|2018|14849      |6371 |5160                |3318|0.2234   |0.3475  |4.41          |
+|2019|16121      |4568 |7941                |3612|0.2241   |0.4926  |5.5           |
+|2020|12600      |5736 |3929                |2935|0.2329   |0.3118  |4.32          |
+|2021|13139      |6919 |3185                |3035|0.231    |0.2424  |4.11          |
+|2022|14286      |8229 |2503                |3554|0.2488   |0.1752  |3.81          |
+|2023|15413      |9224 |2354                |3835|0.2488   |0.1527  |3.88          |
+|2024|15995      |9908 |2606                |3481|0.2176   |0.1629  |3.76          |
+|2025|16060      |10388|2281                |3391|0.2111   |0.142   |3.53          |
+|2026|13244      |8499 |1895                |2850|0.2152   |0.1431  |3.35          |
++----+-----------+-----+--------------------+----+---------+--------+--------------+
+
+-- outcomes_by_month
++-----+-----------+---------+
+|month|inspections|fail_rate|
++-----+-----------+---------+
+|1    |21688      |0.2238   |
+|2    |20485      |0.2246   |
+|3    |24595      |0.2199   |
+|4    |24229      |0.2233   |
+|5    |25419      |0.2183   |
+|6    |24741      |0.2271   |
+|7    |20858      |0.2326   |
+|8    |24067      |0.2398   |
+|9    |24237      |0.2344   |
+|10   |24801      |0.2285   |
+|11   |20933      |0.2141   |
+|12   |18578      |0.2      |
++-----+-----------+---------+
+
+====================================================================================================
+== Outcomes by risk, facility and inspection type
+====================================================================================================
+
+-- outcomes_by_risk
++----------+-----------+------+--------------------+-----+---------+--------------+
+|risk_level|inspections|pass  |pass_with_conditions|fail |fail_rate|avg_violations|
++----------+-----------+------+--------------------+-----+---------+--------------+
+|High      |208973     |126511|36813               |45649|0.2184   |3.915         |
+|Medium    |47804      |28636 |8409                |10759|0.2251   |3.438         |
+|Low       |17812      |10543 |2099                |5170 |0.2903   |2.634         |
+|All       |6          |1     |0                   |5    |0.8333   |0.0           |
+|Unknown   |36         |14    |0                   |22   |0.6111   |0.194         |
++----------+-----------+------+--------------------+-----+---------+--------------+
+
+-- outcomes_by_facility
++------------------+-----------+-----+---------+--------+--------------+
+|facility_group    |inspections|fail |fail_rate|pwc_rate|avg_violations|
++------------------+-----------+-----+---------+--------+--------------+
+|Restaurant        |189105     |41011|0.2169   |0.1901  |3.977         |
+|Grocery / Store   |35011      |9280 |0.2651   |0.1639  |3.921         |
+|School            |19810      |4417 |0.223    |0.0939  |2.819         |
+|Daycare / Children|15299      |3026 |0.1978   |0.1098  |2.524         |
+|Other             |4481       |1252 |0.2794   |0.1138  |2.299         |
+|Bakery            |3971       |976  |0.2458   |0.1604  |4.279         |
+|Health care       |3865       |765  |0.1979   |0.1622  |3.293         |
+|Mobile food       |2575       |695  |0.2699   |0.0955  |1.484         |
+|Tavern / Bar      |514        |183  |0.356    |0.1401  |3.409         |
++------------------+-----------+-----+---------+--------+--------------+
+
+-- outcomes_by_inspection_type
++------------------------+---------------+-----------+---------+--------------+
+|inspection_category     |is_reinspection|inspections|fail_rate|avg_violations|
++------------------------+---------------+-----------+---------+--------------+
+|Complaint               |false          |28734      |0.3524   |5.507         |
+|License                 |false          |38231      |0.3433   |2.883         |
+|Suspected Food Poisoning|false          |1014       |0.2613   |5.241         |
+|Other                   |false          |1934       |0.2306   |2.408         |
+|Canvass                 |false          |133533     |0.2263   |4.268         |
+|Consultation            |false          |663        |0.1704   |2.478         |
+|Short Form / Fire       |false          |9558       |0.1409   |2.768         |
+|Complaint               |true           |12661      |0.1153   |3.029         |
+|License                 |true           |12841      |0.1079   |1.512         |
+|Canvass                 |true           |35181      |0.0877   |2.683         |
++------------------------+---------------+-----------+---------+--------------+
+
+====================================================================================================
+== Location
+====================================================================================================
+
+-- zip_highest_fail_rate
++-----+-----------+----+---------+--------------+
+|zip  |inspections|fail|fail_rate|avg_violations|
++-----+-----------+----+---------+--------------+
+|60619|5385       |1600|0.2971   |4.413         |
+|60628|4909       |1392|0.2836   |4.264         |
+|60620|5220       |1474|0.2824   |4.764         |
+|60651|3828       |1079|0.2819   |3.92          |
+|60636|3116       |869 |0.2789   |4.034         |
+|60621|2359       |652 |0.2764   |4.025         |
+|60644|3303       |897 |0.2716   |4.047         |
+|60624|2882       |780 |0.2706   |3.751         |
+|60639|7259       |1929|0.2657   |4.217         |
+|60623|6392       |1687|0.2639   |4.343         |
++-----+-----------+----+---------+--------------+
+
+-- zip_lowest_fail_rate
++-----+-----------+----+---------+--------------+
+|zip  |inspections|fail|fail_rate|avg_violations|
++-----+-----------+----+---------+--------------+
+|60666|3893       |487 |0.1251   |2.867         |
+|60606|4290       |608 |0.1417   |2.881         |
+|60638|3804       |554 |0.1456   |2.89          |
+|60601|4648       |701 |0.1508   |3.049         |
+|60604|1682       |260 |0.1546   |2.91          |
+|60661|3664       |613 |0.1673   |3.022         |
+|60652|2420       |411 |0.1698   |3.212         |
+|60603|2594       |447 |0.1723   |3.08          |
+|60611|9017       |1561|0.1731   |3.034         |
+|60655|1223       |213 |0.1742   |3.886         |
++-----+-----------+----+---------+--------------+
+
+====================================================================================================
+== Violations
+====================================================================================================
+
+-- top_violations_post2018
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+---------------------+
+|violation_number|violation                                                             |inspections_with_violation|share_of_inspections|fail_rate_when_present|lift_vs_era_fail_rate|
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+---------------------+
+|55              |PHYSICAL FACILITIES INSTALLED, MAINTAINED & CLEAN                     |58311                     |0.4725              |0.4855                |2.134                |
+|47              |FOOD & NON-FOOD CONTACT SURFACES CLEANABLE, PROPERLY DESIGNED, CONSTRU|30820                     |0.2497              |0.4114                |1.809                |
+|49              |NON-FOOD/FOOD CONTACT SURFACES CLEAN                                  |29174                     |0.2364              |0.3639                |1.6                  |
+|51              |PLUMBING INSTALLED; PROPER BACKFLOW DEVICES                           |26710                     |0.2164              |0.3531                |1.552                |
+|10              |ADEQUATE HANDWASHING SINKS PROPERLY SUPPLIED AND ACCESSIBLE           |23093                     |0.1871              |0.6468                |2.844                |
+|56              |ADEQUATE VENTILATION & LIGHTING; DESIGNATED AREAS USED                |22029                     |0.1785              |0.3761                |1.653                |
+|38              |INSECTS, RODENTS, & ANIMALS NOT PRESENT                               |20747                     |0.1681              |0.7934                |3.488                |
+|58              |ALLERGEN TRAINING AS REQUIRED                                         |20629                     |0.1672              |0.2889                |1.27                 |
+|5               |PROCEDURES FOR RESPONDING TO VOMITING AND DIARRHEAL EVENTS            |19338                     |0.1567              |0.344                 |1.512                |
+|3               |MANAGEMENT, FOOD EMPLOYEE AND CONDITIONAL EMPLOYEE; KNOWLEDGE, RESPONS|18535                     |0.1502              |0.3532                |1.553                |
+|53              |TOILET FACILITIES: PROPERLY CONSTRUCTED, SUPPLIED, & CLEANED          |16445                     |0.1333              |0.3649                |1.604                |
+|57              |ALL FOOD EMPLOYEES HAVE FOOD HANDLER TRAINING                         |15609                     |0.1265              |0.3566                |1.568                |
+|37              |FOOD PROPERLY LABELED; ORIGINAL CONTAINER                             |13557                     |0.1099              |0.3478                |1.529                |
+|39              |CONTAMINATION PREVENTED DURING FOOD PREPARATION, STORAGE & DISPLAY    |11384                     |0.0922              |0.3916                |1.722                |
+|2               |CITY OF CHICAGO FOOD SERVICE SANITATION CERTIFICATE                   |11043                     |0.0895              |0.4626                |2.034                |
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+---------------------+
+
+-- top_violations_pre2018
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+
+|violation_number|violation                                                             |inspections_with_violation|share_of_inspections|fail_rate_when_present|
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+
+|34              |FLOORS: CONSTRUCTED PER CODE, CLEANED, GOOD REPAIR, COVING INSTALLED, |70538                     |0.4665              |0.2746                |
+|35              |WALLS, CEILINGS, ATTACHED EQUIPMENT CONSTRUCTED PER CODE: GOOD REPAIR,|63479                     |0.4198              |0.2876                |
+|33              |FOOD AND NON-FOOD CONTACT EQUIPMENT UTENSILS CLEAN, FREE OF ABRASIVE D|61851                     |0.409               |0.2659                |
+|32              |FOOD AND NON-FOOD CONTACT SURFACES PROPERLY DESIGNED, CONSTRUCTED AND |52916                     |0.3499              |0.2838                |
+|38              |VENTILATION: ROOMS AND EQUIPMENT VENTED AS REQUIRED: PLUMBING: INSTALL|52831                     |0.3494              |0.2939                |
+|41              |PREMISES MAINTAINED FREE OF LITTER, UNNECESSARY ARTICLES, CLEANING EQU|32974                     |0.2181              |0.3235                |
+|36              |LIGHTING: REQUIRED MINIMUM FOOT-CANDLES OF LIGHT PROVIDED, FIXTURES SH|25461                     |0.1684              |0.3038                |
+|18              |NO EVIDENCE OF RODENT OR INSECT OUTER OPENINGS PROTECTED/RODENT PROOFE|16836                     |0.1113              |0.976                 |
+|30              |FOOD IN ORIGINAL CONTAINER, PROPERLY LABELED: CUSTOMER ADVISORY POSTED|16183                     |0.107               |0.2605                |
+|40              |REFRIGERATION AND METAL STEM THERMOMETERS PROVIDED AND CONSPICUOUS    |14908                     |0.0986              |0.3104                |
++----------------+----------------------------------------------------------------------+--------------------------+--------------------+----------------------+
+
+-- violations_most_linked_to_fail
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+
+|violation_number|violation                                                             |inspections_with_violation|fail_rate_when_present|lift_vs_era_fail_rate|
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+
+|59              |PREVIOUS PRIORITY FOUNDATION VIOLATION CORRECTED                      |1880                      |0.8984                |3.95                 |
+|50              |HOT & COLD WATER AVAILABLE; ADEQUATE PRESSURE                         |1507                      |0.8076                |3.551                |
+|38              |INSECTS, RODENTS, & ANIMALS NOT PRESENT                               |20747                     |0.7934                |3.488                |
+|60              |PREVIOUS CORE VIOLATION CORRECTED                                     |6649                      |0.7619                |3.35                 |
+|48              |WAREWASHING FACILITIES: INSTALLED, MAINTAINED & USED; TEST STRIPS     |8435                      |0.7442                |3.272                |
+|10              |ADEQUATE HANDWASHING SINKS PROPERLY SUPPLIED AND ACCESSIBLE           |23093                     |0.6468                |2.844                |
+|54              |GARBAGE & REFUSE PROPERLY DISPOSED; FACILITIES MAINTAINED             |6157                      |0.643                 |2.827                |
+|52              |SEWAGE & WASTE WATER PROPERLY DISPOSED                                |2363                      |0.5798                |2.549                |
+|15              |FOOD SEPARATED AND PROTECTED                                          |612                       |0.5703                |2.507                |
+|64              |MISCELLANEOUS / PUBLIC HEALTH ORDERS                                  |706                       |0.5666                |2.491                |
+|33              |PROPER COOLING METHODS USED; ADEQUATE EQUIPMENT FOR TEMPERATURE CONTRO|4751                      |0.5433                |2.389                |
+|8               |HANDS CLEAN & PROPERLY WASHED                                         |887                       |0.54                  |2.374                |
++----------------+----------------------------------------------------------------------+--------------------------+----------------------+---------------------+
+
+-- violation_count_by_result
++--------------------+-----------+--------------+-----------------+---------------------+
+|result              |inspections|avg_violations|median_violations|share_zero_violations|
++--------------------+-----------+--------------+-----------------+---------------------+
+|Fail                |28071      |7.22          |6                |0.0259               |
+|Pass with Conditions|30804      |5.44          |5                |0.0262               |
+|Pass                |64536      |2.16          |2                |0.2989               |
++--------------------+-----------+--------------+-----------------+---------------------+
+
+-- fail_rate_by_violation_count
++--------------------+-----------+---------+
+|violations_capped_15|inspections|fail_rate|
++--------------------+-----------+---------+
+|0                   |20823      |0.035    |
+|1                   |15558      |0.085    |
+|2                   |16001      |0.1167   |
+|3                   |14333      |0.1707   |
+|4                   |12183      |0.2254   |
+|5                   |9640       |0.2854   |
+|6                   |7861       |0.3124   |
+|7                   |6181       |0.3796   |
+|8                   |4890       |0.4292   |
+|9                   |3744       |0.481    |
+|10                  |2900       |0.5248   |
+|11                  |2237       |0.5431   |
+|12                  |1748       |0.583    |
+|13                  |1257       |0.6253   |
+|14                  |999        |0.6557   |
+|15                  |3056       |0.7562   |
++--------------------+-----------+---------+
+
+-- violation_pairs_in_failures
++---+---+------------------+
+|v1 |v2 |failed_inspections|
++---+---+------------------+
+|38 |55 |9674              |
+|49 |55 |8293              |
+|47 |55 |7248              |
+|10 |55 |6985              |
+|51 |55 |6171              |
+|38 |49 |5935              |
+|55 |56 |5645              |
+|10 |38 |4959              |
+|38 |47 |4957              |
+|47 |49 |4877              |
++---+---+------------------+
+
+====================================================================================================
+== Establishments
+====================================================================================================
+
+-- repeat_failers
++----------+--------------------------------+--------------+-----------+-----+---------+-----------+
+|license_no|dba_name                        |facility_group|inspections|fails|fail_rate|last_result|
++----------+--------------------------------+--------------+-----------+-----+---------+-----------+
+|14616     |ILLINOIS SPORTSERVICE, INC.     |Other         |185        |35   |0.1892   |Pass       |
+|1095992   |LAS ISLAS MARIAS                |Restaurant    |52         |24   |0.4615   |Pass       |
+|2125165   |LUIGI'S PIZZA BY THE SLICE, INC |Restaurant    |54         |24   |0.4444   |Pass       |
+|39623     |LUMES PANCAKE HOUSE             |Restaurant    |57         |23   |0.4035   |Pass       |
+|60184     |TAQUERIA EL RANCHITO            |Restaurant    |72         |23   |0.3194   |Pass       |
+|25152     |CHAVEZ UPPER GRADE CENTER       |School        |61         |22   |0.3607   |Pass       |
+|2594606   |POPEYE'S #831                   |Restaurant    |43         |21   |0.4884   |Pass       |
+|2510903   |NEW HONG KONG BUFFET, INC       |Restaurant    |51         |21   |0.4118   |Pass       |
+|1909713   |IYANZE                          |Restaurant    |51         |21   |0.4118   |Pass       |
+|1841985   |A.P. DELI RESTAURANT GROUP, INC.|Restaurant    |46         |20   |0.4348   |Pass       |
++----------+--------------------------------+--------------+-----------+-----+---------+-----------+
+
+-- reinspection_after_fail
+26/12/17 19:12:25 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:25 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:25 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:27 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:27 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
++---------------------------------------+-----+------+-----------------+
+|outcome_of_next_inspection_after_a_fail|n    |share |median_days_later|
++---------------------------------------+-----+------+-----------------+
+|Pass                                   |46006|0.7684|7                |
+|Fail                                   |7018 |0.1172|7                |
+|Pass with Conditions                   |6849 |0.1144|7                |
++---------------------------------------+-----+------+-----------------+
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:28 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:29 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:29 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:30 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:32 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:33 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:33 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+26/12/17 19:12:34 WARN WindowExec: No Partition Defined for Window operation! Moving all data to a single partition, this can cause serious performance degradation.
+# 05_analysis -- finished 2026-12-17T19:12:34

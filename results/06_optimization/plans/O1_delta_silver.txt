@@ -1,0 +1,48 @@
+== Physical Plan ==
+AdaptiveSparkPlan (7)
++- HashAggregate (6)
+   +- Exchange (5)
+      +- HashAggregate (4)
+         +- Project (3)
+            +- Filter (2)
+               +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/workspace/data/delta/silver_inspections]
+PartitionFilters: [isnotnull(inspection_year#480), (inspection_year#480 = 2024)]
+PushedFilters: [IsNotNull(inspection_month), LessThanOrEqual(inspection_month,3)]
+ReadSchema: struct<risk_level:string,inspection_month:int,is_fail:int>
+
+(2) Filter
+Input [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]
+Condition : (isnotnull(inspection_month#481) AND (inspection_month#481 <= 3))
+
+(3) Project
+Output [2]: [risk_level#471, is_fail#489]
+Input [4]: [risk_level#471, inspection_month#481, is_fail#489, inspection_year#480]
+
+(4) HashAggregate
+Input [2]: [risk_level#471, is_fail#489]
+Keys [1]: [risk_level#471]
+Functions [2]: [partial_count(1), partial_avg(is_fail#489)]
+Aggregate Attributes [3]: [count#1491L, sum#1492, count#1493L]
+Results [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]
+
+(5) Exchange
+Input [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]
+Arguments: hashpartitioning(risk_level#471, 16), ENSURE_REQUIREMENTS, [plan_id=904]
+
+(6) HashAggregate
+Input [4]: [risk_level#471, count#1494L, sum#1495, count#1496L]
+Keys [1]: [risk_level#471]
+Functions [2]: [count(1), avg(is_fail#489)]
+Aggregate Attributes [2]: [count(1)#1405L, avg(is_fail#489)#1407]
+Results [3]: [risk_level#471, count(1)#1405L AS n#1406L, avg(is_fail#489)#1407 AS fail_rate#1408]
+
+(7) AdaptiveSparkPlan
+Output [3]: [risk_level#471, n#1406L, fail_rate#1408]
+Arguments: isFinalPlan=false
+

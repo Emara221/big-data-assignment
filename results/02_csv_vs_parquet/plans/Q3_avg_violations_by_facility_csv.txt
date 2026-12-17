@@ -1,0 +1,100 @@
+== Physical Plan ==
+AdaptiveSparkPlan (16)
++- == Final Plan ==
+   TakeOrderedAndProject (9)
+   +- * Filter (8)
+      +- * HashAggregate (7)
+         +- AQEShuffleRead (6)
+            +- ShuffleQueryStage (5), Statistics(sizeInBytes=30.9 KiB, rowCount=530)
+               +- Exchange (4)
+                  +- * HashAggregate (3)
+                     +- * Project (2)
+                        +- Scan csv  (1)
++- == Initial Plan ==
+   TakeOrderedAndProject (15)
+   +- Filter (14)
+      +- HashAggregate (13)
+         +- Exchange (12)
+            +- HashAggregate (11)
+               +- Project (10)
+                  +- Scan csv  (1)
+
+
+(1) Scan csv 
+Output [2]: [facility_type#4, violations#13]
+Batched: false
+Location: InMemoryFileIndex [file:/workspace/data/raw/food_inspections_soda.csv]
+ReadSchema: struct<facility_type:string,violations:string>
+
+(2) Project [codegen id : 1]
+Output [2]: [facility_type#4, CASE WHEN isnull(violations#13) THEN 0 ELSE size(split(violations#13, \s\|\s, -1), true) END AS n_violations#817]
+Input [2]: [facility_type#4, violations#13]
+
+(3) HashAggregate [codegen id : 1]
+Input [2]: [facility_type#4, n_violations#817]
+Keys [1]: [facility_type#4]
+Functions [2]: [partial_count(1), partial_avg(n_violations#817)]
+Aggregate Attributes [3]: [count#907L, sum#908, count#909L]
+Results [4]: [facility_type#4, count#910L, sum#911, count#912L]
+
+(4) Exchange
+Input [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Arguments: hashpartitioning(facility_type#4, 16), ENSURE_REQUIREMENTS, [plan_id=2344]
+
+(5) ShuffleQueryStage
+Output [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Arguments: 0
+
+(6) AQEShuffleRead
+Input [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Arguments: coalesced
+
+(7) HashAggregate [codegen id : 2]
+Input [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Keys [1]: [facility_type#4]
+Functions [2]: [count(1), avg(n_violations#817)]
+Aggregate Attributes [2]: [count(1)#854L, avg(n_violations#817)#856]
+Results [3]: [facility_type#4, count(1)#854L AS inspections#855L, round(avg(n_violations#817)#856, 3) AS avg_violations#857]
+
+(8) Filter [codegen id : 2]
+Input [3]: [facility_type#4, inspections#855L, avg_violations#857]
+Condition : (inspections#855L >= 1000)
+
+(9) TakeOrderedAndProject
+Input [3]: [facility_type#4, inspections#855L, avg_violations#857]
+Arguments: 10, [avg_violations#857 DESC NULLS LAST], [facility_type#4, inspections#855L, avg_violations#857]
+
+(10) Project
+Output [2]: [facility_type#4, CASE WHEN isnull(violations#13) THEN 0 ELSE size(split(violations#13, \s\|\s, -1), true) END AS n_violations#817]
+Input [2]: [facility_type#4, violations#13]
+
+(11) HashAggregate
+Input [2]: [facility_type#4, n_violations#817]
+Keys [1]: [facility_type#4]
+Functions [2]: [partial_count(1), partial_avg(n_violations#817)]
+Aggregate Attributes [3]: [count#907L, sum#908, count#909L]
+Results [4]: [facility_type#4, count#910L, sum#911, count#912L]
+
+(12) Exchange
+Input [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Arguments: hashpartitioning(facility_type#4, 16), ENSURE_REQUIREMENTS, [plan_id=2329]
+
+(13) HashAggregate
+Input [4]: [facility_type#4, count#910L, sum#911, count#912L]
+Keys [1]: [facility_type#4]
+Functions [2]: [count(1), avg(n_violations#817)]
+Aggregate Attributes [2]: [count(1)#854L, avg(n_violations#817)#856]
+Results [3]: [facility_type#4, count(1)#854L AS inspections#855L, round(avg(n_violations#817)#856, 3) AS avg_violations#857]
+
+(14) Filter
+Input [3]: [facility_type#4, inspections#855L, avg_violations#857]
+Condition : (inspections#855L >= 1000)
+
+(15) TakeOrderedAndProject
+Input [3]: [facility_type#4, inspections#855L, avg_violations#857]
+Arguments: 10, [avg_violations#857 DESC NULLS LAST], [facility_type#4, inspections#855L, avg_violations#857]
+
+(16) AdaptiveSparkPlan
+Output [3]: [facility_type#4, inspections#855L, avg_violations#857]
+Arguments: isFinalPlan=true
+

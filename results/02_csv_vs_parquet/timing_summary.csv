@@ -1,0 +1,5 @@
+query,csv_median_s,parquet_median_s,speedup_x,identical
+Q1_results_per_year,14.519,0.655,22.17,True
+Q2_fail_rate_by_risk_2023,11.847,0.245,48.36,True
+Q3_avg_violations_by_facility,15.523,2.304,6.74,True
+Q4_top_failing_zips_since_2020,11.974,0.251,47.71,True

@@ -1,0 +1,4 @@
+outcome_of_next_inspection_after_a_fail,n,share,median_days_later
+Pass,46006,0.7684,7
+Fail,7018,0.1172,7
+Pass with Conditions,6849,0.1144,7

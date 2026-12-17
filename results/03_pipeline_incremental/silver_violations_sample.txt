@@ -1,0 +1,15 @@
++-------------+-------------+----------------+---------------------------------------------------------------------------------------------+
+|inspection_id|violation_pos|violation_number|violation_desc                                                                               |
++-------------+-------------+----------------+---------------------------------------------------------------------------------------------+
+|2648236      |0            |3               |MANAGEMENT, FOOD EMPLOYEE AND CONDITIONAL EMPLOYEE; KNOWLEDGE, RESPONSIBILITIES AND REPORTING|
+|2648236      |1            |10              |ADEQUATE HANDWASHING SINKS PROPERLY SUPPLIED AND ACCESSIBLE                                  |
+|2648236      |2            |38              |INSECTS, RODENTS, & ANIMALS NOT PRESENT                                                      |
+|2648236      |3            |51              |PLUMBING INSTALLED; PROPER BACKFLOW DEVICES                                                  |
+|2648236      |4            |55              |PHYSICAL FACILITIES INSTALLED, MAINTAINED & CLEAN                                            |
+|2648211      |0            |47              |FOOD & NON-FOOD CONTACT SURFACES CLEANABLE, PROPERLY DESIGNED, CONSTRUCTED & USED            |
+|2648211      |1            |55              |PHYSICAL FACILITIES INSTALLED, MAINTAINED & CLEAN                                            |
+|2648211      |2            |56              |ADEQUATE VENTILATION & LIGHTING; DESIGNATED AREAS USED                                       |
+|2648206      |0            |47              |FOOD & NON-FOOD CONTACT SURFACES CLEANABLE, PROPERLY DESIGNED, CONSTRUCTED & USED            |
+|2648206      |1            |49              |NON-FOOD/FOOD CONTACT SURFACES CLEAN                                                         |
++-------------+-------------+----------------+---------------------------------------------------------------------------------------------+
+only showing top 10 rows

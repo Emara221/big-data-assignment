@@ -1,0 +1,128 @@
+# 04_delta_operations -- started 2026-12-17T19:09:25
+
+====================================================================================================
+== v0 -- create demo table (silver, Jan-Jun 2025)
+====================================================================================================
+rows v0: 9925
+
+====================================================================================================
+== v1 -- APPEND Jul-Dec 2025
+====================================================================================================
+appended rows: 9280 | rows v1: 19205
+
+====================================================================================================
+== v2 -- MERGE: correct 5 existing results + insert January 2026 inspections
+====================================================================================================
+merge source: 5 corrections + 1340 new rows; ids corrected: [2609909, 2609928, 2609937, 2609939, 2609946]
+MERGE metrics: {'numOutputRows': '11265', 'numTargetBytesAdded': '198092', 'numTargetRowsInserted': '1340', 'numTargetFilesAdded': '2', 'numTargetRowsMatchedDeleted': '0', 'numTargetFilesRemoved': '1', 'numTargetRowsMatchedUpdated': '5', 'executionTimeMs': '5437', 'numTargetDeletionVectorsUpdated': '0', 'numTargetRowsCopied': '9920', 'rewriteTimeMs': '1885', 'numTargetRowsUpdated': '5', 'numTargetDeletionVectorsRemoved': '0', 'numTargetRowsDeleted': '0', 'scanTimeMs': '3445', 'numSourceRows': '1345', 'numTargetDeletionVectorsAdded': '0', 'numTargetChangeFilesAdded': '0', 'numTargetRowsNotMatchedBySourceUpdated': '0', 'numTargetRowsNotMatchedBySourceDeleted': '0', 'numTargetBytesRemoved': '172465'}
+rows v2: 20545
+
+====================================================================================================
+== Time travel
+====================================================================================================
+{'v0': 9925, 'v1': 19205, 'v2': 20545, 'timestampAsOf(v0 commit)': 9925}
+
+-- same rows at version 1 and version 2 (VERSION AS OF)
++-------------+--------------------+---------+
+|inspection_id|result_v1           |result_v2|
++-------------+--------------------+---------+
+|2609928      |Pass with Conditions|Pass     |
+|2609937      |Pass with Conditions|Pass     |
+|2609909      |Pass with Conditions|Pass     |
+|2609939      |Pass with Conditions|Pass     |
+|2609946      |Pass with Conditions|Pass     |
++-------------+--------------------+---------+
+
+-- SQL: SELECT COUNT(*) ... VERSION AS OF 0
++----+
+|n   |
++----+
+|9925|
++----+
+
+====================================================================================================
+== Schema evolution
+====================================================================================================
+schema before:
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- result: string (nullable = true)
+ |-- violation_count: integer (nullable = true)
+
+append WITHOUT mergeSchema rejected -> [_LEGACY_ERROR_TEMP_DELTA_0007] A schema mismatch detected when writing to the Delta table (Table ID: 4288a2ab-c7c1-4597-ae71-1021dfb497f9).
+schema after mergeSchema append (v3):
+root
+ |-- inspection_id: integer (nullable = true)
+ |-- dba_name: string (nullable = true)
+ |-- facility_group: string (nullable = true)
+ |-- risk_level: string (nullable = true)
+ |-- inspection_date: date (nullable = true)
+ |-- inspection_year: integer (nullable = true)
+ |-- result: string (nullable = true)
+ |-- violation_count: integer (nullable = true)
+ |-- inspector_team: string (nullable = true)
+ |-- reinspection_due: date (nullable = true)
+
+
+-- old rows get NULL in the new columns
++----------------------+-----+
+|inspector_team_is_null|count|
++----------------------+-----+
+|true                  |20545|
+|false                 |3    |
++----------------------+-----+
+
+====================================================================================================
+== Constraints
+====================================================================================================
+
+-- constraints stored as table properties
++----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+|key                                           |value                                                                                                                         |
++----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+|delta.constraints.result_domain               |result IN ( 'Pass' , 'Fail' , 'Pass with Conditions' , 'Out of Business' , 'No Entry' , 'Not Ready' , 'Business Not Located' )|
+|delta.constraints.violation_count_non_negative|violation_count >= 0                                                                                                          |
++----------------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+insert of invalid row -> An error occurred while calling o295.save.
+row count unchanged: 20548 -> 20548
+
+-- constraints on silver_inspections (added in pipeline)
++----------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+|key                                     |value                                                                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+|delta.constraints.inspection_id_not_null|inspection_id IS NOT NULL                                                                                                     |
+|delta.constraints.valid_inspection_date |inspection_date >= '2010-01-01'                                                                                               |
+|delta.constraints.valid_result          |result IN ( 'Pass' , 'Fail' , 'Pass with Conditions' , 'Out of Business' , 'No Entry' , 'Not Ready' , 'Business Not Located' )|
++----------------------------------------+------------------------------------------------------------------------------------------------------------------------------+
+insert 2005 inspection into silver -> An error occurred while calling o45.sql.
+
+====================================================================================================
+== RESTORE and history
+====================================================================================================
+rows after RESTORE TO VERSION AS OF 1: 19205
+
+-- DESCRIBE HISTORY demo_inspections
++-------+-----------------------+--------------+--------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------+
+|version|              timestamp|     operation|                                                                                           operationParameters|                                                                                              operationMetrics|
++-------+-----------------------+--------------+--------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------+
+|      0|2026-12-17 13:10:00.764|         WRITE|                                                   {mode -> ErrorIfExists, partitionBy -> ["inspection_year"]}|                                              {numFiles -> 1, numOutputRows -> 9925, numOutputBytes -> 172465}|
+|      1|2026-12-17 13:10:07.541|         WRITE|                                                                           {mode -> Append, partitionBy -> []}|                                              {numFiles -> 1, numOutputRows -> 9280, numOutputBytes -> 160478}|
+|      2|2026-12-17 13:10:19.163|         MERGE|{predicate -> ["((inspection_year#1892 = inspection_year#2002) AND (inspection_id#1887 = inspection_id#1997...|{numTargetRowsCopied -> 9920, numTargetRowsDeleted -> 0, numTargetFilesAdded -> 2, numTargetBytesAdded -> 1...|
+|      3|2026-12-17 13:10:38.735|         WRITE|                                                                           {mode -> Append, partitionBy -> []}|                                                   {numFiles -> 1, numOutputRows -> 3, numOutputBytes -> 2995}|
+|      4|2026-12-17 13:10:42.411|ADD CONSTRAINT|                                          {name -> violation_count_non_negative, expr -> violation_count >= 0}|                                                                                                            {}|
+|      5| 2026-12-17 13:10:44.87|ADD CONSTRAINT|{name -> result_domain, expr -> result IN ( 'Pass' , 'Fail' , 'Pass with Conditions' , 'Out of Business' , ...|                                                                                                            {}|
+|      6|2026-12-17 13:10:57.599|       RESTORE|                                                                             {version -> 1, timestamp -> NULL}|{numRestoredFiles -> 1, removedFilesSize -> 201087, numRemovedFiles -> 3, restoredFilesSize -> 172465, numO...|
++-------+-----------------------+--------------+--------------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------+
+
+-- DESCRIBE DETAIL
++------+--------+-----------+-----------------+----------------+----------------+
+|format|numFiles|sizeInBytes|partitionColumns |minReaderVersion|minWriterVersion|
++------+--------+-----------+-----------------+----------------+----------------+
+|delta |2       |332943     |[inspection_year]|1               |3               |
++------+--------+-----------+-----------------+----------------+----------------+
+# 04_delta_operations -- finished 2026-12-17T19:11:04
